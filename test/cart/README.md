@@ -22,7 +22,7 @@ an external contract. The other one is the CompactFlash card, in
 
 `fixtures/banked-128K.crt` is a copy of the one in
 `6502-VCS Firmware/FH Programmer/host/test/fixtures/`, the shared oracle. 6502-EMULATOR's
-tests, the DB Emulator's, `6502-flash`'s own and these all check against **that file**
+tests, 6502-DEV's DB Controller's, `6502-flash`'s own and these all check against **that file**
 rather than against each other, which is the only way four implementations of one contract
 end up agreeing rather than sharing a bug.
 
