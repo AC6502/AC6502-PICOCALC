@@ -9,7 +9,7 @@
 #include "lcd/lcd.h"
 #include "video.h"
 
-// TMS9918 active display area (PLAN.md §2): 256x192, centred on the 320x320
+// TMS9918 active display area (PLAN.md §2): 256x192, centered on the 320x320
 // panel with an equal border on all sides.
 #define ACTIVE_W 256
 #define ACTIVE_H 192
@@ -81,7 +81,7 @@ static void render_graphics_i(void) {
 //
 // R3 and R4 double as masks here as well as base addresses: R3's low bits mask
 // the name byte, and R4's low two bits select which of the three thirds of the
-// screen get their own pattern/colour page. A program that leaves them all set
+// screen get their own pattern/color page. A program that leaves them all set
 // (which the BIOS and everything built on it do) gets the plain three-section
 // layout; one that clears them repeats a single page down the screen.
 static void render_graphics_ii(void) {
@@ -116,13 +116,13 @@ static void render_graphics_ii(void) {
     }
 }
 
-// TEXT MODE - 40x24 tiles, 6x8 each, centred in the 256px active width.
+// TEXT MODE - 40x24 tiles, 6x8 each, centered in the 256px active width.
 static void render_text(void) {
     uint16_t name_table = (uint16_t) ((regs[2] & 0x0F) << 10);
     uint16_t pattern_table = (uint16_t) ((regs[4] & 0x07) << 11);
     uint8_t fg = (regs[7] >> 4) & 0x0F;
     uint8_t bg = regs[7] & 0x0F;
-    uint8_t x_offset = 8; // centre 240px (40*6) in 256px
+    uint8_t x_offset = 8; // center 240px (40*6) in 256px
 
     for (uint8_t tile_y = 0; tile_y < 24; tile_y++) {
         for (uint8_t tile_x = 0; tile_x < 40; tile_x++) {
@@ -188,9 +188,9 @@ static void render_sprites(void) {
     uint8_t sprite_size = size16 ? 16 : 8;
     int16_t sprite_px = (int16_t) (sprite_size * (mag ? 2 : 1));
 
-    // Which sprite (colour + 1) has claimed each pixel of the line so far. A
+    // Which sprite (color + 1) has claimed each pixel of the line so far. A
     // transparent sprite still claims its pixel — it just leaves a 1 here,
-    // which a later sprite is allowed to paint over, while a coloured one
+    // which a later sprite is allowed to paint over, while a colored one
     // leaves 2 or more and keeps it.
     static uint8_t row_owner[ACTIVE_W];
 
@@ -214,7 +214,7 @@ static void render_sprites(void) {
 
             uint8_t color_byte = vram[(attr + 3) & 0x3FFF];
             uint8_t color = (uint8_t) (color_byte & 0x0F);
-            // Bit 7 of the colour byte is "early clock": shift 32px left, so a
+            // Bit 7 of the color byte is "early clock": shift 32px left, so a
             // sprite can walk in from off the left edge.
             int16_t xpos = (int16_t) (vram[(attr + 1) & 0x3FFF] + ((color_byte & 0x80) ? -32 : 0));
 
@@ -246,7 +246,7 @@ static void render_sprites(void) {
 }
 
 // Real TMS9918 hardware fills the whole overscan border with the backdrop
-// colour, not just the active area. -1 forces the first frame to paint it
+// color, not just the active area. -1 forces the first frame to paint it
 // over whatever the panel came up holding; after that we only repaint when
 // the backdrop register actually changes.
 static int last_border_color = -1;

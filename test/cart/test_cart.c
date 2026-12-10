@@ -141,7 +141,7 @@ int main(void) {
     check_byte(cart_read(0xD000), 0x05, "$85 mirrors bank 5");
     check_byte(cart_bank(), 0x85, "and the register still holds $85");
 
-    // B6 selects U2, which a 128K cart has not got: open bus, modelled as $FF.
+    // B6 selects U2, which a 128K cart has not got: open bus, modeled as $FF.
     cart_write(0xE000, 0x40);
     check_byte(cart_read(0xD000), 0xFF, "the absent U2 reads open bus");
     check_byte(cart_read(0xC000), 0xFF, "open bus all the way across the window");
@@ -190,7 +190,7 @@ int main(void) {
     program_byte(0x0E, 0xC010, 0xF0);
     cart_write(0xE000, 0x0E);
     check_byte(cart_read(0xC010), 0x00, "a programmed byte reads straight back");
-    check_byte(cart_read(0xC011), 0x0E, "and its neighbour is untouched");
+    check_byte(cart_read(0xC011), 0x0E, "and its neighbor is untouched");
     check(sector_writes == 0, "and nothing has gone to flash yet");
     check(cart_dirty(), "the cartridge has written to itself");
     check(cart_sector_dirty(28), "sector 28, which is bank 14's first 4 KB");

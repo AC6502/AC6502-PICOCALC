@@ -14,7 +14,7 @@
 // SRAM left over once the machine, the canvas and the framebuffer are placed
 // (PLAN.md §4), and a ROM image alone is 32 KB. The second is that flash is
 // the more honest home anyway — a cartridge stays in the slot when the power
-// goes off, and a replacement BIOS is burnt into a chip, so both survive a
+// goes off, and a replacement BIOS is burned into a chip, so both survive a
 // power cycle here exactly as they would on the real machine. Reads cost the
 // same as the built-in BIOS, which is already a const array in the same
 // flash, reached through the same XIP cache.

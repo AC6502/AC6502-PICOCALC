@@ -8,9 +8,9 @@
 // (DB Emulator/lib/6502/IO/SoundCard.*); the AV-packet link to the Teensy's
 // separate DOB Display board is dropped, so instead of streaming each
 // register write over a serial link this card just publishes its register
-// file for the synthesiser running on Core 1 (see src/machine/sound_synth.c).
+// file for the synthesizer running on Core 1 (see src/machine/sound_synth.c).
 //
-// Only what the BIOS actually needs is modelled on this side: the write-only
+// Only what the BIOS actually needs is modeled on this side: the write-only
 // register file, and voice 3's phase accumulator + noise LFSR, which
 // ProbeSID reads back through OSC3 ($981B) to decide whether a SID is fitted.
 // Waveform synthesis proper happens on Core 1.
@@ -28,7 +28,7 @@ void sound_write(uint16_t addr, uint8_t value);
 // reads back live. Always returns 0x00: the SID has no interrupt line.
 uint8_t sound_tick(void);
 
-// The live register file, for Core 1's synthesiser. Single writer (Core 0,
+// The live register file, for Core 1's synthesizer. Single writer (Core 0,
 // via sound_write()), single reader; individual bytes never tear, and
 // sound_write_seq() below tells the reader when anything at all changed.
 const volatile uint8_t *sound_registers(void);

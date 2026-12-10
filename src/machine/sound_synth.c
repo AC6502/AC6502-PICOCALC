@@ -132,7 +132,7 @@ static void __not_in_flash_func(sid_apply)(uint8_t reg, uint8_t value) {
 // are walked in index order, so a note's control register (index 4) is seen
 // before its attack/decay (5/6) even though the BIOS writes them the other
 // way round — harmless, since the gate edge only arms the envelope and the
-// fresh rates land before the next sample is synthesised.
+// fresh rates land before the next sample is synthesized.
 //
 // A gate that is pulsed low and back high entirely between two samples
 // (under ~23us) is missed; the BIOS and BASIC hold notes for milliseconds.
@@ -147,7 +147,7 @@ static void __not_in_flash_func(sid_sync)(void) {
     }
 }
 
-// Synthesise one sample. Returns the three-voice mix already scaled by the
+// Synthesize one sample. Returns the three-voice mix already scaled by the
 // master volume, i.e. 0 .. 15 * SID_VOICES * 255; the reference firmware
 // divides that back down to 0-255 for its 8-bit analogWrite(), but here the
 // caller folds the same gain into its PWM scaling multiply, which both keeps

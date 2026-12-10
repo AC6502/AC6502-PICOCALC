@@ -7,7 +7,7 @@
 #include "pico.h"
 #include "pico/stdio.h"
 
-// The card modelled is the standard Serial Card with its `CTS EN` jumper at
+// The card modeled is the standard Serial Card with its `CTS EN` jumper at
 // ground, as every board is built (AC6502-COB `09988ca`). On that card DCDB and
 // DSRB are tied to ground and DTRB is not connected, so all three of the
 // R6551's modem inputs are permanently low — asserted:
@@ -19,7 +19,7 @@
 //   chip's interrupt on a modem-line change can never fire either.
 // - DTRB reaching nothing on the card does not stop command bit 0 gating the
 //   receiver, the transmitter and the interrupts inside the chip; that is
-//   modelled, and is not a mistake.
+//   modeled, and is not a mistake.
 //
 // Here that is not only the chosen card but the only honest one. The ACIA is
 // bridged to USB CDC and the side-header UART, and neither carries an RTS or
@@ -129,7 +129,7 @@ static bool queue_full(void) {
 // stays clear and firmware that writes a byte and then polls TDRE — which is
 // every BIOS here — waits. That is the point: it is what the chip does.
 //
-// Modelling it is only safe because the embedded ROM is the reissued BIOS v1.6
+// Modeling it is only safe because the embedded ROM is the reissued BIOS v1.6
 // (see src/rom/bios_rom.c), whose SerialChrout calls ScRtsLow to put TIC back
 // to 10 before every byte it sends, and whose XModem command value is $0B —
 // DTR on, TIC 10 — so the transmitter is never off while it is transmitting.
@@ -137,7 +137,7 @@ static bool queue_full(void) {
 // here, exactly as it hangs on a real board; that is the fidelity, not a bug.
 //
 // CTSB high would disable the transmitter too, but it is at ground on the card
-// modelled here (see the top of this file), so it never does.
+// modeled here (see the top of this file), so it never does.
 static inline bool transmitter_enabled(void) {
     return (cmd & SC_CMD_DTR) && (cmd & SC_CMD_TIC);
 }

@@ -17,7 +17,7 @@
 // fed into the GPIO/VIA card's emulated matrix keyboard encoder (slot 5,
 // src/machine/gpio.c) so the BIOS's own IRQ-driven keyboard path is
 // exercised, fully interactive with no host needed (see PLAN.md Phase 5).
-// Phase 6: the SID (slot 6, src/machine/sound.c) is wired up and synthesised
+// Phase 6: the SID (slot 6, src/machine/sound.c) is wired up and synthesized
 // on Core 1 alongside the renderer, out to the PWM speaker pins (see
 // src/machine/sound_synth.c and PLAN.md Phase 6).
 // Phase 7: the CompactFlash card (slot 3, src/machine/storage.c) is backed by
@@ -200,7 +200,7 @@ int main(void) {
 
     // Core 1 renders the VDP (video.c's slot-7 register/VRAM model, fed by
     // the CPU running on Core 0 below) to the LCD continuously, and its
-    // sample interrupt synthesises the SID (slot 6) to the speaker — see
+    // sample interrupt synthesizes the SID (slot 6) to the speaker — see
     // src/machine/video_render.c, src/machine/sound_synth.c, and PLAN.md
     // Phases 4 and 6.
     multicore_launch_core1(core1_entry);

@@ -15,7 +15,7 @@
 
 // Core 1 entry point (pass directly to multicore_launch_core1() from
 // main.c). Never returns: loads the TMS9918 palette into the LCD, then
-// repeatedly renders the current VDP mode into a 256x192 canvas centred on
+// repeatedly renders the current VDP mode into a 256x192 canvas centered on
 // the 320x320 panel and presents only the rows that actually changed.
 void video_render_core1_entry(void);
 

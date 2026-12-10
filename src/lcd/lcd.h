@@ -35,7 +35,7 @@ void lcd_init(void);
 // Packs 8-bit channels into a panel-native RGB565 word.
 uint16_t lcd_rgb565(uint8_t r, uint8_t g, uint8_t b);
 
-// Sets palette slot `index` (0-255) to the given RGB565 colour.
+// Sets palette slot `index` (0-255) to the given RGB565 color.
 void lcd_set_palette(uint8_t index, uint16_t rgb565);
 
 void lcd_clear(uint8_t index);
@@ -66,7 +66,7 @@ void lcd_present(void);
 // sustained frame-rate/throughput. Prefer lcd_present() otherwise.
 void lcd_present_full(void);
 
-// Fills the screen with colour bars and a banner, for frame-rate testing.
+// Fills the screen with color bars and a banner, for frame-rate testing.
 void lcd_draw_test_pattern(void);
 
 #endif

@@ -20,7 +20,7 @@ void video_reset(void);
 // The status register's two sprite bits — fifth-sprite (bit 6) and collision
 // (bit 5) — always read back 0 on this port, which is the one place the video
 // card knowingly differs from the reference. They are a by-product of
-// rasterising sprites, and the rasteriser lives on Core 1 behind a snapshot
+// rasterizing sprites, and the rasterizer lives on Core 1 behind a snapshot
 // (video_render.c) rather than in this register model on Core 0, so producing
 // them here would mean either a second sprite pass on the real-time 6502's
 // core or a cross-core write into the register the CPU is reading. A program

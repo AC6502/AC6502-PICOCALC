@@ -36,9 +36,9 @@
 #define COLS ((LCD_WIDTH - 2 * MARGIN_X) / CELL_W)   // 52
 #define ROWS ((LCD_HEIGHT - 2 * MARGIN_Y) / CELL_H)  // 39
 
-// Palette slots 0-8 are lcd.h's named colours and 16-31 are the TMS9918's
+// Palette slots 0-8 are lcd.h's named colors and 16-31 are the TMS9918's
 // (video_render.h). The seven in between are free, so the launcher's own
-// colours live there and nothing has to be reloaded when it closes.
+// colors live there and nothing has to be reloaded when it closes.
 enum {
     COLOR_BG = 9,
     COLOR_DIM,
@@ -80,7 +80,7 @@ static void draw_text(int col, int row, const char *s, uint8_t fg, uint8_t bg) {
     }
 }
 
-// A whole row in one colour, for the title and key bars and for wiping a line
+// A whole row in one color, for the title and key bars and for wiping a line
 // before redrawing it.
 static void fill_row(int row, uint8_t color) {
     lcd_fill_rect(0, MARGIN_Y + row * CELL_H, LCD_WIDTH, CELL_H, color);

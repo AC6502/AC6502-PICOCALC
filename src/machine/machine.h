@@ -44,13 +44,13 @@ void machine_run(uint32_t ticks);
 uint8_t machine_peek(uint16_t addr);
 void machine_poke(uint16_t addr, uint8_t value);
 
-// True once BASIC has *finished* initialising its workspace, so the
+// True once BASIC has *finished* initializing its workspace, so the
 // end-of-program pointers written by machine_set_program_end() will survive.
 //
 // The warm-start magic is the load-bearing part: BasColdInit sets TXTTAB and
 // MEMSIZ early but VARTAB/ARYTAB/STREND later, leaving a window where the
 // workspace looks ready and is not. BAS_WARM is the last byte it writes. The
-// other two are still checked so a stray $A5 in uninitialised memory is not
+// other two are still checked so a stray $A5 in uninitialized memory is not
 // mistaken for a booted BASIC. (Ported from the desktop emulator's
 // ProgramImage.isBasicReady.)
 bool machine_basic_ready(void);

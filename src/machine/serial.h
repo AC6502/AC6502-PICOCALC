@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // Emulated R6551AP ACIA (6551), IO slot 4 ($9000-$9003), bridged to the Pico's
-// USB CDC stdio. Register layout/behaviour ported from AC6502-DEV's SerialCard
+// USB CDC stdio. Register layout/behavior ported from AC6502-DEV's SerialCard
 // (see PLAN.md Phase 3), addr is slot-local (0-3):
 //   0 = data (R/W), 1 = status(R)/programmed-reset(W), 2 = command (R/W),
 //   3 = control (R/W).
@@ -17,7 +17,7 @@
 // register asks for -- the BIOS's InitSC sets 19200 8-N-1 -- while USB CDC
 // ignores line settings, as USB serial does.
 //
-// The card modelled is the standard Serial Card with `CTS EN` at ground:
+// The card modeled is the standard Serial Card with `CTS EN` at ground:
 // CTSB, DCDB and DSRB all permanently low. Neither link has RTS or CTS wires,
 // so no other model would be honest. See the top of serial.c.
 //
