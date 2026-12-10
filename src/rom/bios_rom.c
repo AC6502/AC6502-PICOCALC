@@ -1,4 +1,4 @@
-// AC6502 BIOS ROM (BIOS.bin from acwright/6502-BIOS), embedded verbatim.
+// AC6502 BIOS ROM (BIOS.bin from AC6502/AC6502-BIOS), embedded verbatim.
 // 32KB, mapped at machine addresses $8000-$FFFF; only $A000-$FFFF is ever
 // read as ROM (see src/machine/machine.c) since $8000-$9FFF is shadowed by
 // the I/O slot window.

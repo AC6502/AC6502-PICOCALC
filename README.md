@@ -2,7 +2,7 @@
 
 ![The AC6502 running on a ClockworkPi PicoCalc](images/PicoCalc.png)
 
-The **[A.C. Wright AC6502](https://github.com/acwright/6502-ACE)** — a 65C02
+The **[A.C. Wright AC6502](https://github.com/AC6502/AC6502-ACE)** — a 65C02
 machine with a TMS9918 VDP, a SID, a 6522 VIA, a 6551 ACIA, a DS1511Y clock and
 a CompactFlash card — running on a
 [ClockworkPi PicoCalc](https://www.clockworkpi.com/picocalc), as a complete
@@ -266,7 +266,7 @@ The launcher expects three folders, and offers to create any that are missing:
 against. It starts one 1 MB disk bank long and grows a bank at a time as
 higher disks are used, so all 256 are addressable without pre-filling 256 MB
 over SPI. Images can also be built on a desktop with
-[`cffs`](https://github.com/acwright/cffs).
+[`cffs`](https://github.com/AC6502/AC6502-CFFS).
 
 The card answers as a real CompactFlash card does, as the desktop emulator's
 does: ready reads `$50`, IDENTIFY is laid out as a card sends it, a count of 0
@@ -384,15 +384,15 @@ embed-rom.sh      Regenerates src/rom/bios_rom.c from a 6502-BIOS tag
 
 ## Related
 
-- [6502-ACE](https://github.com/acwright/6502-ACE) — the real machine, and the index of the whole family
+- [6502-ACE](https://github.com/AC6502/AC6502-ACE) — the real machine, and the index of the whole family
 - [6502-DOCS](https://github.com/acwright/6502-DOCS) — the user's and programmer's guide ([read it here](https://acwright.github.io/6502-DOCS/))
-- [6502-BIOS](https://github.com/acwright/6502-BIOS) — firmware source; the ROM embedded here is its `v1.6` build
+- [6502-BIOS](https://github.com/AC6502/AC6502-BIOS) — firmware source; the ROM embedded here is its `v1.6` build
 - [6502-EMULATOR](https://github.com/acwright/6502-EMULATOR) — the desktop and web emulator, and the reference this port's I/O cards match
-- [6502-DEV](https://github.com/acwright/6502-DEV) — the Teensy development firmware this port's structure came from
-- [6502-PRG](https://github.com/acwright/6502-PRG) / [6502-CRT](https://github.com/acwright/6502-CRT) — templates for the programs and cartridges the launcher loads
-- [6502-ASM](https://github.com/acwright/6502-ASM) / [6502-BAS](https://github.com/acwright/6502-BAS) — example programs and BASIC listings to run
-- [cffs](https://github.com/acwright/cffs) — builds the `CF.IMG` CompactFlash images
-- [bastok](https://github.com/acwright/bastok) — tokenizes BASIC listings into the `.prg` images the launcher accepts
+- [6502-DEV](https://github.com/AC6502/AC6502-DEV) — the Teensy development firmware this port's structure came from
+- [6502-PRG](https://github.com/AC6502/AC6502-PRG) / [6502-CRT](https://github.com/AC6502/AC6502-CRT) — templates for the programs and cartridges the launcher loads
+- [6502-ASM](https://github.com/AC6502/AC6502-ASM) / [6502-BAS](https://github.com/AC6502/AC6502-BAS) — example programs and BASIC listings to run
+- [cffs](https://github.com/AC6502/AC6502-CFFS) — builds the `CF.IMG` CompactFlash images
+- [bastok](https://github.com/AC6502/AC6502-BASTOK) — tokenizes BASIC listings into the `.prg` images the launcher accepts
 
 ## Credits
 
