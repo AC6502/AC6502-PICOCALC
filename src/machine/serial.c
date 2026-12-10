@@ -28,7 +28,7 @@
 // Pro's lines.
 //
 // With every line at ground this agrees with the reference model,
-// 6502-EMULATOR's src/core/IO/ACIA.ts and SerialCard.ts, in all but the places
+// AC6502-EMULATOR's src/core/IO/ACIA.ts and SerialCard.ts, in all but the places
 // commented below: a byte that arrives while the receiver is off waits on the
 // link instead of being lost (serial_tick()), an overrun can happen here, from
 // the UART's own flag, where the reference has no line timing to overrun, and

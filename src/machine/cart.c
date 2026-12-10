@@ -311,7 +311,7 @@ uint8_t __not_in_flash_func(cart_read)(uint16_t addr) {
 // consequence is in the README's list of knowing differences: a
 // self-programming routine that runs from ROM instead of RAM works here and
 // hangs on real hardware, where a busy chip answers every read with status
-// bits — the fixed region and its vectors included. 6502-EMULATOR models the
+// bits — the fixed region and its vectors included. AC6502-EMULATOR models the
 // window and is where that bug is meant to be caught.
 static void program(uint8_t chip, uint32_t at, uint8_t value) {
     uint32_t abs = (uint32_t) chip * chip_size + at;

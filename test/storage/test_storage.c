@@ -2,7 +2,7 @@
 //
 // The reference is the SD controller firmware that answers on the bus as a
 // card does (AC6502-COB `Firmware/SCP Controller/core/ata.c` and `identify.c`),
-// and 6502-EMULATOR's Storage.ts follows the same card. Each check below is one
+// and AC6502-EMULATOR's Storage.ts follows the same card. Each check below is one
 // of the five places 6502-PICOCALC#1 found the model differing from a card, or
 // one of the two faults found with them.
 

@@ -11,7 +11,7 @@ replacement for the device firmware.
 One `.uf2`, no host needed: it boots the real 32 KB BIOS ROM byte-for-byte,
 probes its I/O slots, shows the splash, and drops into BASIC.
 
-> 📖 **Guide:** [AC6502 Documentation](https://acwright.github.io/6502-DOCS/) —
+> 📖 **Guide:** [AC6502 Documentation](https://docs.ac6502.org/) —
 > the user's and programmer's guide for the whole family. Everything the machine
 > itself does — BASIC, the Monitor, the BIOS calls, the I/O cards — is documented
 > there; this README covers only what is particular to the PicoCalc port.
@@ -385,9 +385,9 @@ embed-rom.sh      Regenerates src/rom/bios_rom.c from an AC6502-BIOS tag
 ## Related
 
 - [AC6502-ACE](https://github.com/AC6502/AC6502-ACE) — the real machine, and the index of the whole family
-- [6502-DOCS](https://github.com/acwright/6502-DOCS) — the user's and programmer's guide ([read it here](https://acwright.github.io/6502-DOCS/))
+- [AC6502-DOCS](https://github.com/AC6502/AC6502-DOCS) — the user's and programmer's guide ([read it here](https://docs.ac6502.org/))
 - [AC6502-BIOS](https://github.com/AC6502/AC6502-BIOS) — firmware source; the ROM embedded here is its `v1.6` build
-- [6502-EMULATOR](https://github.com/acwright/6502-EMULATOR) — the desktop and web emulator, and the reference this port's I/O cards match
+- [AC6502-EMULATOR](https://github.com/AC6502/AC6502-EMULATOR) — the desktop and web emulator, and the reference this port's I/O cards match
 - [AC6502-DEV](https://github.com/AC6502/AC6502-DEV) — the Teensy development firmware this port's structure came from
 - [AC6502-PRG](https://github.com/AC6502/AC6502-PRG) / [AC6502-CRT](https://github.com/AC6502/AC6502-CRT) — templates for the programs and cartridges the launcher loads
 - [AC6502-ASM](https://github.com/AC6502/AC6502-ASM) / [AC6502-BAS](https://github.com/AC6502/AC6502-BAS) — example programs and BASIC listings to run
