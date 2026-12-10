@@ -121,7 +121,7 @@
 */
 
 
-/* 1, not the stock 0: the cartridge naming scheme (6502-VCS PLAN.md §1) puts
+/* 1, not the stock 0: the cartridge naming scheme (AC6502-VCS PLAN.md §1) puts
 /  the target in the stem, so `Cart-512K.crt` has a nine-character stem and
 /  comes back as `CART-5~1.CRT` without this — and the suffix, which is the
 /  whole point of the scheme, never reaches the screen or the .sav name.

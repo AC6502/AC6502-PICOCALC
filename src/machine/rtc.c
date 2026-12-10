@@ -11,7 +11,7 @@
 #include "nvram.h"
 
 // Register offsets within the slot (see BIOS.inc's RTC_* equates and
-// 6502-DEV's RTCCard.h register map -- this must match both).
+// AC6502-DEV's RTCCard.h register map -- this must match both).
 #define REG_SEC       0x00
 #define REG_MIN       0x01
 #define REG_HOUR      0x02

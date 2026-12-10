@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // Emulated 65C22 VIA, IO slot 5 ($9400-$940F, see PLAN.md Phase 5 and
-// BIOS.inc's GPIO_* equates). Register model ported from 6502-DEV's
+// BIOS.inc's GPIO_* equates). Register model ported from AC6502-DEV's
 // GPIOCard (DB Emulator/lib/6502/IO/GPIOCard.*). Port B carries the "matrix
 // keyboard" path (per BIOS's InitKB/Irq comments), fed from the PicoCalc's
 // I2C keyboard via gpio_key_press(); Port A is the PS/2 path, which this

@@ -98,7 +98,7 @@ against a real R6551. Only the Kernal's serial code moves, so nothing this port
 reads by address changes. Re-embed it with:
 
 ```
-./embed-rom.sh                # re-read the v1.6 tag from a sibling 6502-BIOS
+./embed-rom.sh                # re-read the v1.6 tag from a sibling AC6502-BIOS
 ./embed-rom.sh --check        # fail if the embedded bytes are not that tag's
 ```
 
@@ -194,7 +194,7 @@ bits, the vectors included. The desktop emulator models the busy window and is
 where that bug is meant to be caught.
 
 The naming scheme, the mapper, the command set and the `.sav` container are
-specified in 6502-VCS `PLAN.md` §§1–4, which three emulators and one programmer
+specified in AC6502-VCS `PLAN.md` §§1–4, which three emulators and one programmer
 all implement. The tests in [`test/cart/`](test/cart/README.md) check this one
 against that rollout's shared fixture, on a desktop.
 
@@ -377,20 +377,20 @@ src/
 test/cart/        The cartridge mapper's tests, on a desktop
 test/storage/     The CompactFlash card's tests, on a desktop
 build.sh          Configures and builds the .uf2 for one or both boards
-embed-rom.sh      Regenerates src/rom/bios_rom.c from a 6502-BIOS tag
+embed-rom.sh      Regenerates src/rom/bios_rom.c from an AC6502-BIOS tag
 ```
 
 ---
 
 ## Related
 
-- [6502-ACE](https://github.com/AC6502/AC6502-ACE) — the real machine, and the index of the whole family
+- [AC6502-ACE](https://github.com/AC6502/AC6502-ACE) — the real machine, and the index of the whole family
 - [6502-DOCS](https://github.com/acwright/6502-DOCS) — the user's and programmer's guide ([read it here](https://acwright.github.io/6502-DOCS/))
-- [6502-BIOS](https://github.com/AC6502/AC6502-BIOS) — firmware source; the ROM embedded here is its `v1.6` build
+- [AC6502-BIOS](https://github.com/AC6502/AC6502-BIOS) — firmware source; the ROM embedded here is its `v1.6` build
 - [6502-EMULATOR](https://github.com/acwright/6502-EMULATOR) — the desktop and web emulator, and the reference this port's I/O cards match
-- [6502-DEV](https://github.com/AC6502/AC6502-DEV) — the Teensy development firmware this port's structure came from
-- [6502-PRG](https://github.com/AC6502/AC6502-PRG) / [6502-CRT](https://github.com/AC6502/AC6502-CRT) — templates for the programs and cartridges the launcher loads
-- [6502-ASM](https://github.com/AC6502/AC6502-ASM) / [6502-BAS](https://github.com/AC6502/AC6502-BAS) — example programs and BASIC listings to run
+- [AC6502-DEV](https://github.com/AC6502/AC6502-DEV) — the Teensy development firmware this port's structure came from
+- [AC6502-PRG](https://github.com/AC6502/AC6502-PRG) / [AC6502-CRT](https://github.com/AC6502/AC6502-CRT) — templates for the programs and cartridges the launcher loads
+- [AC6502-ASM](https://github.com/AC6502/AC6502-ASM) / [AC6502-BAS](https://github.com/AC6502/AC6502-BAS) — example programs and BASIC listings to run
 - [cffs](https://github.com/AC6502/AC6502-CFFS) — builds the `CF.IMG` CompactFlash images
 - [bastok](https://github.com/AC6502/AC6502-BASTOK) — tokenizes BASIC listings into the `.prg` images the launcher accepts
 

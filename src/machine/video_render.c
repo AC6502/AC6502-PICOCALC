@@ -21,7 +21,7 @@
 // we re-check (see PLAN.md Phase 1's dirty-rect lesson — repo memory).
 #define FRAME_PERIOD_MS 33
 
-// TMS9918A 16-color RGB565 palette, ported from 6502-DEV's constants.h
+// TMS9918A 16-color RGB565 palette, ported from AC6502-DEV's constants.h
 // (Firmware/DOB Display/lib/DOBDisplay/constants.h TMS_PALETTE).
 static const uint16_t TMS_PALETTE[16] = {
     0x0000, // 0  Transparent / Black

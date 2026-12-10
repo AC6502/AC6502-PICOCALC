@@ -8,7 +8,7 @@
 #include "pico/stdio.h"
 
 // The card modelled is the standard Serial Card with its `CTS EN` jumper at
-// ground, as every board is built (6502-COB `09988ca`). On that card DCDB and
+// ground, as every board is built (AC6502-COB `09988ca`). On that card DCDB and
 // DSRB are tied to ground and DTRB is not connected, so all three of the
 // R6551's modem inputs are permanently low — asserted:
 //
@@ -279,7 +279,7 @@ void serial_write(uint16_t addr, uint8_t value) {
 
 uint8_t __not_in_flash_func(serial_tick)(void) {
     // Rate-limit RX polling so a byte-at-a-time USB CDC read isn't attempted
-    // every single CPU tick (see 6502-DEV SerialCard::tick, PLAN.md Phase 3).
+    // every single CPU tick (see AC6502-DEV SerialCard::tick, PLAN.md Phase 3).
     //
     // Nothing is pulled off either link while the receive register is still
     // full: the byte stays where it is — in the UART's FIFO, or in the USB

@@ -2,8 +2,8 @@
 
 `src/machine/storage.c` is the emulated CompactFlash card in slot 3, and it has to answer as a
 real card does. The reference is the SD controller firmware that answers on the bus as a card
-(6502-COB `Firmware/SCP Controller/core/ata.c` and `identify.c`); 6502-EMULATOR's
-`src/core/IO/Storage.ts` and the DB Controller's `StorageCard.cpp` in 6502-DEV follow the same
+(AC6502-COB `Firmware/SCP Controller/core/ata.c` and `identify.c`); 6502-EMULATOR's
+`src/core/IO/Storage.ts` and the DB Controller's `StorageCard.cpp` in AC6502-DEV follow the same
 card, and their tests check the same things.
 
 So this runs on a desktop:

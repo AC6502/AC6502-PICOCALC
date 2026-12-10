@@ -5,7 +5,7 @@
 #include "pico.h"
 
 // 65C22 VIA register offsets within the slot (see BIOS.inc GPIO_* and
-// 6502-DEV's GPIOCard.h VIA_* constants — this must match).
+// AC6502-DEV's GPIOCard.h VIA_* constants — this must match).
 #define VIA_ORB     0x00
 #define VIA_ORA     0x01
 #define VIA_DDRB    0x02

@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Ticks per outer-loop batch, mirroring 6502-DEV main.cpp's loop() (PLAN.md
+// Ticks per outer-loop batch, mirroring AC6502-DEV main.cpp's loop() (PLAN.md
 // Phase 3) so USB CDC polling stays responsive between batches.
 #define MACHINE_TICKS_PER_BATCH 2048
 

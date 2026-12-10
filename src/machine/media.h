@@ -36,7 +36,7 @@
 #define MEDIA_CART_WINDOW 0x4000
 
 // How much flash the cartridge region gets: a full megabyte, which is the
-// largest image 6502-VCS PLAN.md §1 defines, on both boards. The firmware is
+// largest image AC6502-VCS PLAN.md §1 defines, on both boards. The firmware is
 // well under 200 KB on either, so a uniform maximum is affordable and means
 // neither build refuses a cart the other takes.
 //
@@ -45,7 +45,7 @@
 #define MEDIA_CART_MAX 0x100000
 
 // Longest file name remembered for the status line, including the terminator.
-// Long enough for the whole of a cartridge name under 6502-VCS PLAN.md §1 —
+// Long enough for the whole of a cartridge name under AC6502-VCS PLAN.md §1 —
 // `HelloWorldCart-VDP-512K.crt` is 27 characters — which is the point of
 // building FatFs with long names (ffconf.h FF_USE_LFN).
 #define MEDIA_NAME_MAX 32
@@ -117,7 +117,7 @@ const uint8_t *media_rom(void);
 const uint8_t *media_cart(void);
 
 // The length of the file the cartridge was loaded from, which is what decides
-// how it is mapped (6502-VCS PLAN.md §1 rule 2) and what the launcher reports.
+// how it is mapped (AC6502-VCS PLAN.md §1 rule 2) and what the launcher reports.
 // 0 when the slot is empty.
 //
 // Note that for a flat cart this is the length of the *file* and not of the
@@ -194,7 +194,7 @@ typedef enum {
 media_cart_result_t media_load_cart(const char *path, const char *name,
                                     media_progress_fn progress);
 
-// What was beside the .crt when the cartridge was loaded (6502-VCS PLAN.md §4).
+// What was beside the .crt when the cartridge was loaded (AC6502-VCS PLAN.md §4).
 typedef enum {
     MEDIA_SAVE_NONE,     // no sidecar, which is the ordinary case
     MEDIA_SAVE_APPLIED,  // its sectors are in flash, over the image
@@ -205,7 +205,7 @@ typedef enum {
 media_save_state_t media_cart_save_state(void);
 
 // Writes what the cartridge has written to itself to `<stem>.sav` beside its
-// `.crt` on the SD card, in the container of 6502-VCS PLAN.md §4 — so a save
+// `.crt` on the SD card, in the container of AC6502-VCS PLAN.md §4 — so a save
 // can be carried to the desktop emulator, or merged onto a real chip with
 // `6502-flash merge`.
 //

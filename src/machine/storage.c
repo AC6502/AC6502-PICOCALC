@@ -57,7 +57,7 @@ static bool available;
 static const uint8_t zero_sector[STORAGE_SECTOR_SIZE] = {0};
 
 // IDENTIFY DRIVE response for the emulated 256 MB card (2048 cylinders x
-// 8 heads x 32 sectors = 524288 sectors). The same table 6502-DEV's
+// 8 heads x 32 sectors = 524288 sectors). The same table AC6502-DEV's
 // StorageCard::generateIdentity() builds; the remaining 388 bytes are zero.
 // The BIOS never issues $EC (StInit uses SET FEATURES), but the desktop
 // emulator answers it, so this card does too.

@@ -6,7 +6,7 @@
 
 // Phase 10: the on-device loader. Browses the SD card for programs,
 // cartridges and ROMs — the same `Programs/`, `Carts/` and `ROMs/` folders
-// 6502-DEV keeps, and the same three things the desktop emulator can load —
+// AC6502-DEV keeps, and the same three things the desktop emulator can load —
 // and puts the chosen one into the machine.
 //
 // It is firmware, not part of the emulated machine: it draws on the LCD

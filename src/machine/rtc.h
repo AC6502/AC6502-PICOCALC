@@ -5,7 +5,7 @@
 
 // Emulated DS1511Y real-time clock, IO slot 2 ($8800-$8813, see PLAN.md
 // Phase 8 and BIOS.inc's RTC_* equates). Register model ported from
-// 6502-DEV's RTCCard (DB Emulator/lib/6502/IO/RTCCard.*), which the
+// AC6502-DEV's RTCCard (DB Emulator/lib/6502/IO/RTCCard.*), which the
 // TypeScript emulator's RTC.ts matches.
 //
 // Where the Teensy card counts CPU cycles to advance its own copy of the

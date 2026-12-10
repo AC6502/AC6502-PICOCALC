@@ -195,7 +195,7 @@ static void show_message_and_wait(const char *text) {
 // That matters for cartridges, whose target suffix lives in the stem —
 // `Cart-512K.crt` has a nine-character stem, and the short name would have
 // thrown the "-512K" away, which is the entire point of the naming scheme
-// (6502-VCS PLAN.md §1).
+// (AC6502-VCS PLAN.md §1).
 //
 // The names go in one pool rather than in a row each, because a row each is
 // what does not fit. A fixed 32-byte row times MAX_FILES is three kilobytes,
@@ -405,7 +405,7 @@ static int run_list(const char *title, const char *const *items, int count,
         if (*top < 0) *top = 0;
 
         // A list longer than the panel says where in it you are, in place of
-        // the page numbers 6502-DEV's serial menu prints.
+        // the page numbers AC6502-DEV's serial menu prints.
         char pos[16] = "";
         if (count > LIST_ROWS) snprintf(pos, sizeof(pos), "%d/%d", *selected + 1, count);
         draw_bar(ROW_HEAD, title, pos[0] ? pos : NULL);
@@ -448,7 +448,7 @@ static bool browse(folder_t which) {
     FRESULT fr = read_folder(folder);
     if (fr != FR_OK) {
         char line[COLS + 1];
-        // The folders are the ones 6502-DEV keeps, and like it, this makes
+        // The folders are the ones AC6502-DEV keeps, and like it, this makes
         // them if they are missing, so a fresh card comes back with somewhere
         // to put files rather than just an error.
         if (fr == FR_NO_PATH && f_mkdir(folder) == FR_OK) {

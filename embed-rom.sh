@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates src/rom/bios_rom.c from a 6502-BIOS BIOS.bin.
+# Regenerates src/rom/bios_rom.c from an AC6502-BIOS BIOS.bin.
 #
 # Usage: ./embed-rom.sh [options]
 #   ./embed-rom.sh                          # re-embed the v1.6 tag
@@ -8,8 +8,8 @@
 #   ./embed-rom.sh --check                  # regenerate and fail on any difference
 #
 # Options:
-#   --tag <tag>        6502-BIOS tag to read BIOS.bin from (default: v1.6)
-#   --bios-repo <dir>  where 6502-BIOS is checked out (default: $BIOS_REPO, or
+#   --tag <tag>        AC6502-BIOS tag to read BIOS.bin from (default: v1.6)
+#   --bios-repo <dir>  where AC6502-BIOS is checked out (default: $BIOS_REPO, or
 #                      ../../Assembly/AC6502-BIOS beside this repo)
 #   --rom <file>       use this image instead of a tag; needs --version
 #   --version <label>  the version the header comment names (default: the tag)
@@ -17,7 +17,7 @@
 #   --check            leave the file alone and exit non-zero if it would change
 #
 # The image is the tag's committed BIOS.bin, which is what `make build` in
-# 6502-BIOS produces; no assembler is needed here. The PicoCalc is a TMS9918A
+# AC6502-BIOS produces; no assembler is needed here. The PicoCalc is a TMS9918A
 # machine and stays on the 1.x line, so the tag is normally v1.6.
 #
 # Two things in this repo depend on where code sits in the image, and the
@@ -64,7 +64,7 @@ if [ -n "$ROM" ]; then
     cp "$ROM" "$IMAGE"
     SOURCE="$ROM"
 else
-    [ -d "$BIOS_REPO/.git" ] || die "no 6502-BIOS checkout at $BIOS_REPO; pass --bios-repo or --rom"
+    [ -d "$BIOS_REPO/.git" ] || die "no AC6502-BIOS checkout at $BIOS_REPO; pass --bios-repo or --rom"
     git -C "$BIOS_REPO" rev-parse --verify --quiet "$TAG^{commit}" >/dev/null \
         || die "$BIOS_REPO has no tag $TAG; fetch it first"
     git -C "$BIOS_REPO" show "$TAG:BIOS.bin" > "$IMAGE" \

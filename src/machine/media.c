@@ -274,7 +274,7 @@ static bool load_image(FIL *file, const char *name, uint32_t offset, uint32_t si
 }
 
 // ---------------------------------------------------------------------
-// The .sav sidecar (6502-VCS PLAN.md §4)
+// The .sav sidecar (AC6502-VCS PLAN.md §4)
 // ---------------------------------------------------------------------
 //
 // Little-endian throughout:
@@ -560,7 +560,7 @@ media_cart_result_t media_load_cart(const char *path, const char *name,
     }
 
     // The mapper is decided by the file's size and never by its name (cart.h,
-    // 6502-VCS PLAN.md §1 rule 2), so a length that is not one a cartridge
+    // AC6502-VCS PLAN.md §1 rule 2), so a length that is not one a cartridge
     // comes in is refused rather than half-loaded.
     if (!cart_size_valid(file_size)) {
         f_close(&file);
@@ -570,7 +570,7 @@ media_cart_result_t media_load_cart(const char *path, const char *name,
     // A banked image goes into flash whole, because the mapper indexes all of
     // it. A flat one is mapped at the very top of the address space, so it is
     // the *end* of the image that matters: a .crt is a 32 KB AT28C256 image
-    // whose first 16 KB is padding (see the 6502-CRT linker config), while a
+    // whose first 16 KB is padding (see the AC6502-CRT linker config), while a
     // bare 16 KB build has no padding to skip. Taking the last 16 KB handles
     // both, and only the 16 KB the machine can see is written to flash.
     uint32_t written = cart_size_banked(file_size)

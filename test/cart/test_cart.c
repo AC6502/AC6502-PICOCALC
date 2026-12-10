@@ -1,8 +1,8 @@
 // machine/cart.c against the rollout's shared fixtures.
 //
-// 6502-VCS PLAN.md §§1-3 is the normative contract and
+// AC6502-VCS PLAN.md §§1-3 is the normative contract and
 // `Firmware/FH Programmer/host/test/fixtures/` is the shared oracle: this test,
-// 6502-EMULATOR's, 6502-DEV's DB Controller's and `6502-flash`'s own all check against
+// 6502-EMULATOR's, AC6502-DEV's DB Controller's and `6502-flash`'s own all check against
 // **those files** rather than against each other, which is the only way four
 // implementations of one contract end up agreeing rather than sharing a bug.
 //

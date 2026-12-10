@@ -5,7 +5,7 @@
 
 // Emulated banked expansion RAM, IO slots 0 and 1 ($8000-$83FF and
 // $8400-$87FF, see PLAN.md Phase 9 and BIOS.inc's RAM_DATA_L/RAM_BANK_L and
-// RAM_DATA_H/RAM_BANK_H equates). Register model ported from 6502-DEV's
+// RAM_DATA_H/RAM_BANK_H equates). Register model ported from AC6502-DEV's
 // RAMCard (DB Emulator/lib/6502/IO/RAMCard.*), which the TypeScript
 // emulator's RAMBank.ts matches.
 //
@@ -29,7 +29,7 @@
 //   RP2350 (520 KB)                IO 1 at 256 banks / 256 KB (BANK 0 in
 //                                  full, as on real hardware), IO 2 absent
 //
-// The RP2040 figure is the same 16-bank card 6502-DEV builds when its own
+// The RP2040 figure is the same 16-bank card AC6502-DEV builds when its own
 // MEM_EXTMEM budget is off. Trading it away to cache the BIOS in RAM instead
 // (PLAN.md Phase 11 perf pass) was tried and measured short by ~6 KB even
 // after dropping this card entirely; the same change also overflowed
@@ -45,7 +45,7 @@
 // differs, and `MEM`'s HW byte reports which cards answered.
 //
 // Bank counts must be a power of two so a short card aliases the full 256-bank
-// address space over what it has, exactly as 6502-DEV's card masks its bank
+// address space over what it has, exactly as AC6502-DEV's card masks its bank
 // latch. Set either to 0 to leave that slot empty (open bus, so the BIOS's
 // ProbeRAM read-back test fails and HW_RAM_L/HW_RAM_H stay clear); override
 // either from CMake with target_compile_definitions().
@@ -75,7 +75,7 @@ void ram_bank_init(void);
 
 // Warm reset: deliberately does nothing. These are SRAM cards — the contents
 // survive the reset button, and the bank latch is not wired to the bus's RES
-// line, so neither is disturbed (6502-DEV's card likewise has an empty
+// line, so neither is disturbed (AC6502-DEV's card likewise has an empty
 // reset(), and the desktop emulator only clears on a cold start).
 //
 // The *contents* are what survive; how many banks the card presents is a

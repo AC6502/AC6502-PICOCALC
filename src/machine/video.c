@@ -5,7 +5,7 @@
 #include "pico.h"
 
 // Frame-interrupt (vblank) timing assumes a nominal 1MHz 6502 clock, matching
-// 6502-DEV's cachedCpuFrequency default. The tick loop (machine_run) isn't
+// AC6502-DEV's cachedCpuFrequency default. The tick loop (machine_run) isn't
 // actually paced to this rate yet (see PLAN.md Phase 11), so on real hardware
 // vblank IRQs and the Core-1 snapshot below refresh faster than true 60Hz —
 // harmless for now (no code depends on real-time frame pacing before Phase

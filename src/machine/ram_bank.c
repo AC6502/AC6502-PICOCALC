@@ -40,7 +40,7 @@ static ram_bank_card_t cards[2] = {
 
 // A card presenting fewer than 256 banks decodes only as many latch bits as it
 // has banks for, so the 256-bank address space folds over what is fitted --
-// the same masking 6502-DEV's RAMCard does on its 16-bank build, and what a
+// the same masking AC6502-DEV's RAMCard does on its 16-bank build, and what a
 // real card short of address lines would do. All 256 BANK numbers therefore
 // stay usable; they just alias.
 static uint32_t bank_offset(const ram_bank_card_t *card, uint16_t addr) {

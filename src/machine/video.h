@@ -5,7 +5,7 @@
 
 // Emulated TMS9918A VDP, IO slot 7 ($9C00-$9C01, see PLAN.md Phase 4 and
 // BIOS.inc VC_DATA/VC_REG/VC_STATUS). Register/VRAM/address-latch model
-// ported from 6502-DEV's VideoCard (DB Emulator/lib/6502/IO/VideoCard.*);
+// ported from AC6502-DEV's VideoCard (DB Emulator/lib/6502/IO/VideoCard.*);
 // the AV-packet link to the Teensy's separate DOB Display board is dropped
 // since this port renders directly from the same VRAM (see src/machine/
 // video_render.c, which runs on Core 1).

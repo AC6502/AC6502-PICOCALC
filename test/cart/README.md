@@ -1,7 +1,7 @@
 # Cartridge mapper tests
 
 `src/machine/cart.c` is the one part of this port whose contract is written down somewhere
-else. **6502-VCS `PLAN.md` §§1–3** is the normative copy — the naming scheme, the mapper
+else. **AC6502-VCS `PLAN.md` §§1–3** is the normative copy — the naming scheme, the mapper
 and the flash command set — because three emulators and one programmer have to agree on
 them bit for bit.
 
@@ -21,12 +21,12 @@ an external contract. The other one is the CompactFlash card, in
 ## The fixture
 
 `fixtures/banked-128K.crt` is a copy of the one in
-`6502-VCS Firmware/FH Programmer/host/test/fixtures/`, the shared oracle. 6502-EMULATOR's
-tests, 6502-DEV's DB Controller's, `6502-flash`'s own and these all check against **that file**
+`AC6502-VCS Firmware/FH Programmer/host/test/fixtures/`, the shared oracle. 6502-EMULATOR's
+tests, AC6502-DEV's DB Controller's, `6502-flash`'s own and these all check against **that file**
 rather than against each other, which is the only way four implementations of one contract
 end up agreeing rather than sharing a bug.
 
 Sixteen 8 KB banks, every byte of a bank holding that bank's own number, with a 16-byte
 ASCII tag at each end. CRC-32 `e0e4f83c`, quoted in `test_cart.c` so a stale copy fails
-rather than passing against the wrong bytes. **If it moves in 6502-VCS, this copy has to be
+rather than passing against the wrong bytes. **If it moves in AC6502-VCS, this copy has to be
 told.**

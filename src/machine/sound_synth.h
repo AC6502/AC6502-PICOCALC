@@ -1,7 +1,7 @@
 #ifndef MACHINE_SOUND_SYNTH_H
 #define MACHINE_SOUND_SYNTH_H
 
-// Phase 6: SID synthesiser, ported from 6502-DEV's DOB Display firmware
+// Phase 6: SID synthesiser, ported from AC6502-DEV's DOB Display firmware
 // (Firmware/DOB Display/src/main.cpp sidWrite/sidReset/sidISR) to run off a
 // PWM wrap interrupt instead of the Teensy's IntervalTimer, writing the
 // PicoCalc's PWM speaker pins instead of analogWrite(). It reads the slot-6

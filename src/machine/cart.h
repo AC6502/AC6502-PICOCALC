@@ -7,7 +7,7 @@
 // The banked Flash Cart: one or two SST39SF0x0 chips behind a bank register,
 // in place of the single 16 KB window a ROM cart fills.
 //
-// The contract is **6502-VCS `PLAN.md` §§1-3**, which is the normative copy —
+// The contract is **AC6502-VCS `PLAN.md` §§1-3**, which is the normative copy —
 // three emulators and one programmer have to agree on it bit for bit, so the
 // rules live in that plan rather than in any one implementation. The section
 // markers below cite it. The shared oracle is that plan's fixture set.
