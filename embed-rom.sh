@@ -10,7 +10,7 @@
 # Options:
 #   --tag <tag>        6502-BIOS tag to read BIOS.bin from (default: v1.6)
 #   --bios-repo <dir>  where 6502-BIOS is checked out (default: $BIOS_REPO, or
-#                      ../../Assembly/6502-BIOS beside this repo)
+#                      ../../Assembly/AC6502-BIOS beside this repo)
 #   --rom <file>       use this image instead of a tag; needs --version
 #   --version <label>  the version the header comment names (default: the tag)
 #   --sha256 <hex>     require the image to hash to this
@@ -33,7 +33,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTPUT="$SCRIPT_DIR/src/rom/bios_rom.c"
 
 TAG="v1.6"
-BIOS_REPO="${BIOS_REPO:-$SCRIPT_DIR/../../Assembly/6502-BIOS}"
+BIOS_REPO="${BIOS_REPO:-$SCRIPT_DIR/../../Assembly/AC6502-BIOS}"
 ROM=""
 VERSION=""
 WANT_SHA=""
