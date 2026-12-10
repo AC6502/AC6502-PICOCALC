@@ -65,3 +65,8 @@ AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org)
 - 6502 core: [vrEmu6502](https://github.com/visrealm/vrEmu6502) by Troy Schrapel (MIT)
 - LCD, keyboard and SD reference code: [clockworkpi/PicoCalc](https://github.com/clockworkpi/PicoCalc)
 - SD card filesystem: [FatFs](http://elm-chan.org/fsw/ff/) by ChaN
+
+## License
+
+MIT License: see [LICENSE](LICENSE). The bundled vrEmu6502 is MIT licensed too, by Troy Schrapel, and FatFs keeps
+ChaN's own license, in its source files.
