@@ -1,7 +1,7 @@
 # Cartridge mapper tests
 
 `src/machine/cart.c` is the one part of this port whose contract is written down somewhere
-else. **AC6502-VCS `PLAN.md` §§1–3** is the normative copy — the naming scheme, the mapper
+else. **AC6502-VCS's Flash Cart specification, §§1–3,** is the normative copy — the naming scheme, the mapper
 and the flash command set — because three emulators and one programmer have to agree on
 them bit for bit.
 

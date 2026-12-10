@@ -305,10 +305,10 @@ uint8_t __not_in_flash_func(cart_read)(uint16_t addr) {
 // reproducing it here is how that bug shows up before the chip is real.
 //
 // Program and erase complete instantly. The emulated CPU on this port is not
-// paced to a fixed clock (README, *Hardware Emulation*), so there is no cycle
+// paced to a fixed clock (docs/PORT.md, *Hardware Emulation*), so there is no cycle
 // count to hang a 20 microsecond busy window on; both standard polling loops
 // still terminate, because a read after the write already returns data. The
-// consequence is in the README's list of knowing differences: a
+// consequence is in docs/PORT.md's list of knowing differences: a
 // self-programming routine that runs from ROM instead of RAM works here and
 // hangs on real hardware, where a busy chip answers every read with status
 // bits — the fixed region and its vectors included. AC6502-EMULATOR models the
