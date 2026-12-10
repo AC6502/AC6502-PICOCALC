@@ -492,6 +492,6 @@ void lcd_draw_test_pattern(void) {
     }
 
     lcd_fill_rect(0, LCD_HEIGHT / 2 - 12, LCD_WIDTH, 24, LCD_COLOR_BLACK);
-    lcd_draw_string(8, LCD_HEIGHT / 2 - 8, "6502-PICOCALC LCD TEST",
+    lcd_draw_string(8, LCD_HEIGHT / 2 - 8, "AC6502-PICOCALC LCD TEST",
                      LCD_COLOR_WHITE, LCD_COLOR_BLACK);
 }

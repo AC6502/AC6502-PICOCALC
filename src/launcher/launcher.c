@@ -365,7 +365,7 @@ static void draw_header(void) {
 
     builtin_rom_label(builtin, sizeof(builtin));
 
-    draw_bar(ROW_TITLE, "6502-PICOCALC", "F1");
+    draw_bar(ROW_TITLE, "AC6502-PICOCALC", "F1");
 
     clear_rows(ROW_ROM, 3);
     // Named with its version when it is the built-in one, because "which BIOS
@@ -852,7 +852,7 @@ void launcher_boot_notice(void) {
     char line[COLS + 1];
     builtin_rom_label(builtin, sizeof(builtin));
 
-    draw_bar(ROW_TITLE, "6502-PICOCALC", "NOTICE");
+    draw_bar(ROW_TITLE, "AC6502-PICOCALC", "NOTICE");
 
     draw_text(1, ROW_ROM, "THIS MACHINE IS RUNNING A ROM YOU LOADED", COLOR_DIM, COLOR_BG);
     draw_text(1, ROW_CART, "FROM THE SD CARD:", COLOR_DIM, COLOR_BG);

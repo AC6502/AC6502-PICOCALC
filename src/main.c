@@ -164,7 +164,7 @@ int main(void) {
     lcd_present_full();
     boot_mark("lcd_init");
 
-    printf("6502-PICOCALC (board=%s, clk_sys=%lu kHz)\n", PICOCALC_BOARD,
+    printf("AC6502-PICOCALC (board=%s, clk_sys=%lu kHz)\n", PICOCALC_BOARD,
            (unsigned long) (clock_get_hz(clk_sys) / 1000));
 
     kbd_init();

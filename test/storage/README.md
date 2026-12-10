@@ -17,7 +17,7 @@ the sectors written hold memory, so a test can reach the card's last sector with
 file. Nothing else is shimmed.
 
 `test_storage.c` checks what a real card does in the places the model once differed
-(6502-PICOCALC#1): IDENTIFY's word 0 and its byte-swapped strings, ready reading `$50`, a count
+(AC6502-PICOCALC#1): IDENTIFY's word 0 and its byte-swapped strings, ready reading `$50`, a count
 of 0 moving 256 sectors, a command written in the middle of a transfer ending it, Erase
 Sectors erasing its count, the data register ignored outside a transfer, and a transfer
 stopping at the end of the card.

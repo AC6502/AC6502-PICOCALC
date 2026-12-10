@@ -1,4 +1,4 @@
-# 6502-PICOCALC
+# AC6502-PICOCALC
 
 ![The AC6502 running on a ClockworkPi PicoCalc](images/PicoCalc.png)
 
@@ -245,7 +245,7 @@ the SD card, which is worth reading [The ROM socket](#the-rom-socket) about
 before assuming a new firmware means a new BIOS.
 
 ```
-6502-PICOCALC (board=pico, clk_sys=200000 kHz)
+AC6502-PICOCALC (board=pico, clk_sys=200000 kHz)
 ```
 
 ---
