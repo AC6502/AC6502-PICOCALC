@@ -5,7 +5,12 @@ For changing the firmware. To install a release, see the [README](../README.md).
 ## Requirements
 
 - A Pico SDK toolchain (`arm-none-eabi-gcc`), CMake, and Ninja.
-- The SDK itself is vendored in `pico-sdk/`, so there is nothing to fetch.
+- The Pico SDK 2.1.1, cloned into `pico-sdk/` with its submodules. It is not part of this repository (`.gitignore`
+  leaves it out):
+
+  ```sh
+  git clone --branch 2.1.1 --recurse-submodules https://github.com/raspberrypi/pico-sdk.git pico-sdk
+  ```
 
 `build.sh` sets `PICO_SDK_PATH` for you and prepends the toolchain to `PATH`.
 It defaults to `~/toolchains/arm-gnu-toolchain-16.2.rel1-darwin-arm64-arm-none-eabi/bin`

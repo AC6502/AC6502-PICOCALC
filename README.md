@@ -54,6 +54,8 @@ covers the rest: the SD card, typing on it, the **F1** launcher, the settings an
   Pico 2 compared.
 - **[docs/BUILDING.md](docs/BUILDING.md):** building the firmware from source, and where everything is in the
   source.
+- **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md):** changing the firmware: the models it shares with other
+  repositories, the files made by tools, and the checks.
 - **[test/cart/](test/cart/README.md)** and **[test/storage/](test/storage/README.md):** the tests of the cartridge
   mapper and the CompactFlash card, run on a desktop.
 
