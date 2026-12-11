@@ -6,13 +6,13 @@
 
 #include "hardware/flash.h" // FLASH_SECTOR_SIZE, for the layout floor below
 
-// Phase 10: what a ROM or cartridge picked in the launcher (src/launcher)
-// actually becomes — the two images the bus reads out of $A000-$FFFF.
+// What a ROM or cartridge picked in the launcher (src/launcher) actually
+// becomes — the two images the bus reads out of $A000-$FFFF.
 //
 // Both live in reserved sectors at the top of flash rather than in SRAM, for
 // two reasons. The first is that they do not fit: the RP2040 has ~24 KB of
 // SRAM left over once the machine, the canvas and the framebuffer are placed
-// (PLAN.md §4), and a ROM image alone is 32 KB. The second is that flash is
+// (ram_bank.h), and a ROM image alone is 32 KB. The second is that flash is
 // the more honest home anyway — a cartridge stays in the slot when the power
 // goes off, and a replacement BIOS is burned into a chip, so both survive a
 // power cycle here exactly as they would on the real machine. Reads cost the

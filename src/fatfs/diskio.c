@@ -1,6 +1,6 @@
-// Phase 2: FatFs low-level disk I/O glue for the SD driver in src/sd — NOT
-// the stock diskio.c template (which is left unimplemented stubs). Only
-// physical drive 0 exists (the SD card on SPI0; see PLAN.md §2/Phase 2).
+// FatFs low-level disk I/O glue for the SD driver in src/sd — NOT the stock
+// diskio.c template (which is left unimplemented stubs). Only physical drive
+// 0 exists (the SD card on SPI0; see sd.h).
 #include "ff.h"
 #include "diskio.h"
 

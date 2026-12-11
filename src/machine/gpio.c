@@ -54,7 +54,7 @@ static uint8_t joy1_buttons;
 static uint8_t joy2_buttons;
 
 // RAM-resident along with gpio_tick() below: called from machine_run() on
-// every emulated cycle (PLAN.md Phase 11 perf pass — see machine.c's
+// every emulated cycle (performance pass, 2026-08-06 — see machine.c's
 // bus_read()/bus_write() for the measurement and full reasoning).
 static void __not_in_flash_func(update_irq)(void) {
     if (ifr & ier & 0x7F) {

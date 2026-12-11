@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 
-// Emulated TMS9918A VDP, IO slot 7 ($9C00-$9C01, see PLAN.md Phase 4 and
-// BIOS.inc VC_DATA/VC_REG/VC_STATUS). Register/VRAM/address-latch model
+// Emulated TMS9918A VDP, IO slot 7 ($9C00-$9C01, see BIOS.inc
+// VC_DATA/VC_REG/VC_STATUS). Register/VRAM/address-latch model
 // ported from AC6502-DEV's VideoCard (DB Emulator/lib/6502/IO/VideoCard.*);
 // the AV-packet link to the Teensy's separate DOB Display board is dropped
 // since this port renders directly from the same VRAM (see src/machine/
@@ -30,10 +30,10 @@ void video_write(uint16_t addr, uint8_t value);
 
 // Call once per emulated CPU clock tick. Times the ~60Hz vblank interrupt
 // off an assumed CPU clock (see video.c VIDEO_CPU_HZ) since this port does
-// not yet pace the 6502 tick loop to a real clock rate (PLAN.md Phase 11
-// will revisit); refreshes the Core-1-visible VRAM/register snapshot once
-// per emulated frame. Returns 0x80 for as long as the frame-interrupt flag
-// stands (i.e. until the CPU reads the status register), 0x00 otherwise —
+// not pace the 6502 tick loop to a real clock rate; refreshes the
+// Core-1-visible VRAM/register snapshot once per emulated frame. Returns 0x80
+// for as long as the frame-interrupt flag stands (i.e. until the CPU reads
+// the status register), 0x00 otherwise —
 // the interrupt line is held, not pulsed, since the CPU only looks at it
 // between instructions.
 uint8_t video_tick(void);
@@ -43,8 +43,8 @@ uint8_t video_tick(void);
 // with no locking: the copy is a plain memcpy racing at most one in-flight
 // CPU write, so a render pass can occasionally use a half-updated snapshot
 // (a rare, single-frame cosmetic tear, self-correcting next frame) — traded
-// deliberately for not stalling either core with a lock (see PLAN.md Phase 4
-// notes in repo memory).
+// deliberately for not stalling either core with a lock. There is a single
+// writer (Core 0) and a single reader (Core 1).
 const uint8_t *video_snapshot_vram(void);
 const uint8_t *video_snapshot_registers(void);
 

@@ -4,12 +4,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Ticks per outer-loop batch, mirroring AC6502-DEV main.cpp's loop() (PLAN.md
-// Phase 3) so USB CDC polling stays responsive between batches.
+// Ticks per outer-loop batch, mirroring AC6502-DEV main.cpp's loop(), so USB
+// CDC polling stays responsive between batches.
 #define MACHINE_TICKS_PER_BATCH 2048
 
 // Where a program image lands, and the most of one that fits below the I/O
-// window (PLAN.md Phase 10, matching the desktop emulator's ProgramImage.ts).
+// window, matching the desktop emulator's ProgramImage.ts.
 #define MACHINE_PROGRAM_ADDRESS  0x0800
 #define MACHINE_PROGRAM_MAX_SIZE (0x8000 - MACHINE_PROGRAM_ADDRESS)
 
@@ -22,7 +22,7 @@ void machine_init(void);
 // ever swapped with the power off.
 //
 // `cold_start` is the difference between the two things the desktop emulator
-// offers (Machine.reset(coldStart) there, PLAN.md Phase 11):
+// offers (Machine.reset(coldStart) there):
 //
 //   false — the reset button. Only the CPU's RESET line is pulsed; system RAM
 //           and the expansion banks keep their contents, so a BASIC program
@@ -39,8 +39,8 @@ void machine_reset(bool cold_start);
 void machine_run(uint32_t ticks);
 
 // Bus access from outside the emulated CPU, for the launcher's program
-// loading (PLAN.md Phase 10). Only safe to call while the machine is stopped,
-// i.e. from the outer loop between machine_run() batches.
+// loading. Only safe to call while the machine is stopped, i.e. from the
+// outer loop between machine_run() batches.
 uint8_t machine_peek(uint16_t addr);
 void machine_poke(uint16_t addr, uint8_t value);
 

@@ -1,7 +1,7 @@
-// Phase 2: I2C1 keyboard driver — STM32 keyboard/backlight/battery
-// controller on the PicoCalc mainboard. See PLAN.md §2/Phase 2 and
-// clockworkpi/PicoCalc Code/picocalc_helloworld/i2ckbd/ (protocol
-// reference; this is our own port/implementation, not a copy).
+// I2C1 keyboard driver — STM32 keyboard/backlight/battery controller on the
+// PicoCalc mainboard: I2C1 SDA=6, SCL=7, address 0x1F, keys read from
+// register 0x09. See clockworkpi/PicoCalc Code/picocalc_helloworld/i2ckbd/
+// (protocol reference; this is our own port/implementation, not a copy).
 #ifndef KBD_H
 #define KBD_H
 
@@ -23,8 +23,7 @@
 
 // Keys the emulated machine's keyboard does not have, so kbd_decode() drops
 // them and they are free for the firmware's own use: F1 opens the launcher,
-// which pages its lists with Page Up/Down (src/launcher/launcher.h, PLAN.md
-// Phase 10).
+// which pages its lists with Page Up/Down (src/launcher/launcher.h).
 #define KBD_KEY_F1        0x81
 #define KBD_KEY_F10       0x8A
 #define KBD_KEY_PAGE_UP   0xD6
@@ -75,8 +74,10 @@ int kbd_poll_raw(uint8_t *state, uint8_t *code);
 // own USB port rather than the mainboard's, that port powers the RP2040
 // immediately on plug-in, well before the button is (or can be) pressed, so
 // anything that touches the SD card or prints a boot banner right away is
-// racing hardware that isn't there yet (see repo memory / PLAN.md Phase 11).
-// Call this before any of that so it waits out the gap instead of racing it.
+// racing hardware that isn't there yet (on 2026-08-06 this made the first SD
+// mount fail on every boot). The keyboard controller is on the same rail as
+// the SD slot, so its answering means the rail is up. Call this before any of
+// that so it waits out the gap instead of racing it.
 bool kbd_wait_ready(uint32_t timeout_ms);
 
 // Turns an already-read (state, code) pair into the byte the machine's
@@ -95,8 +96,7 @@ int kbd_decode(uint8_t state, uint8_t code);
 // gpio_joystick1_set(). Maintained by kbd_decode() from the press and
 // release events of the keys listed in kbd.c's joystick_map -- the arrows
 // and four button keys. Those keys keep typing their normal characters as
-// well; the PicoCalc has no separate stick, so its keyboard is the stick
-// (PLAN.md Phase 8).
+// well; the PicoCalc has no separate stick, so its keyboard is the stick.
 uint8_t kbd_joystick_state(void);
 
 // Reads the battery register (0x0b). Returns a controller-defined raw

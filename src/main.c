@@ -1,40 +1,39 @@
-// Phase 1: LCD driver — brought up here and then handed straight to the VDP
-// renderer on Core 1. The test pattern, corner markers and frame-rate readout
-// that verified the panel and the dirty-rect present are gone; the screen
-// belongs to the emulated machine from power-on (see PLAN.md Phase 1, and
-// lcd_draw_test_pattern() if it is wanted again for a bring-up).
-// Phase 2: I2C1 keyboard + SD/FatFs — see kbd_and_sd_init() and PLAN.md
-// Phase 2. Phase 0's USB CDC + LED heartbeat carry on.
-// Phase 3: vrEmu6502 CPU + memory map, serial console bridged onto this same
-// USB CDC stdio stream (see src/machine). The outer loop below is now the
-// CPU tick loop rather than the physical-keyboard debug print used to verify
-// Phase 2 (see PLAN.md Phase 3).
-// Phase 4: TMS9918 VDP (slot 7) is now wired up, so BIOS's ProbeVideo
-// succeeds and the console auto-selects video over serial. Core 1 runs the
-// VDP renderer (src/machine/video_render.c) continuously; Core 0 keeps
-// running the CPU tick loop below (see PLAN.md Phase 4).
-// Phase 5: the physical I2C keyboard is now polled from the outer loop and
-// fed into the GPIO/VIA card's emulated matrix keyboard encoder (slot 5,
-// src/machine/gpio.c) so the BIOS's own IRQ-driven keyboard path is
-// exercised, fully interactive with no host needed (see PLAN.md Phase 5).
-// Phase 6: the SID (slot 6, src/machine/sound.c) is wired up and synthesized
-// on Core 1 alongside the renderer, out to the PWM speaker pins (see
-// src/machine/sound_synth.c and PLAN.md Phase 6).
-// Phase 7: the CompactFlash card (slot 3, src/machine/storage.c) is backed by
-// a disk image on the SD card, so BASIC's LOAD/SAVE/DIR and the Monitor's
-// storage commands work and persist across power cycles (PLAN.md Phase 7).
-// Phase 8: the last three probed cards. The DS1511Y RTC (slot 2,
-// src/machine/rtc.c) runs off the Pico's always-on timer with its NVRAM in
-// flash, the VIA's joysticks (slot 5) are driven from the PicoCalc's own
-// keys, and the 6551 (slot 4) now also reaches the side-header UART pins
-// (PLAN.md Phase 8).
-// Phase 9: the banked expansion RAM cards (slots 0 and 1,
-// src/machine/ram_bank.c) fill the last two probed slots, sized to whatever
-// SRAM the target has left over (PLAN.md §4 and Phase 9).
-// Phase 10: F1 opens the loader (src/launcher/launcher.c) from the keyboard
-// poll below — an on-device menu that browses the SD card for programs,
-// cartridges and ROMs and puts the chosen one into the machine (PLAN.md
-// Phase 10).
+// The firmware's entry point. It brings up the PicoCalc's own hardware, then
+// runs the emulated machine: Core 0 is the 6502 and its IO cards, and Core 1
+// draws the VDP and plays the SID.
+//
+// The LCD is brought up here and then handed straight to the VDP renderer on
+// Core 1. The test pattern, corner markers and frame-rate readout that
+// verified the panel and the dirty-rect present during bring-up are gone; the
+// screen belongs to the emulated machine from power-on
+// (lcd_draw_test_pattern() is still there if a bring-up wants it again).
+// The I2C1 keyboard and the SD card with FatFs come up in main() below, and
+// USB CDC stdio and the LED heartbeat run throughout.
+//
+// The machine is the whole family's (src/machine), every IO slot filled:
+// - the vrEmu6502 CPU and memory map, with the 6551 serial console (slot 4)
+//   bridged onto this same USB CDC stdio stream and onto the side-header
+//   UART pins;
+// - the TMS9918 VDP (slot 7), so the BIOS's ProbeVideo succeeds and the
+//   console picks video over serial; Core 1 renders it continuously
+//   (src/machine/video_render.c);
+// - the GPIO/VIA card (slot 5), whose emulated matrix keyboard encoder is
+//   fed from the physical I2C keyboard polled in the loop below, so the
+//   BIOS's own IRQ-driven keyboard path is the one exercised; its joysticks
+//   are driven from the PicoCalc's own keys;
+// - the SID (slot 6, src/machine/sound.c), synthesized on Core 1 alongside
+//   the renderer and out to the PWM speaker pins (src/machine/sound_synth.c);
+// - the CompactFlash card (slot 3, src/machine/storage.c), backed by a disk
+//   image on the SD card, so BASIC's LOAD/SAVE/DIR and the Monitor's storage
+//   commands work and persist across power cycles;
+// - the DS1511Y RTC (slot 2, src/machine/rtc.c), run off the Pico's
+//   always-on timer, with its NVRAM in flash;
+// - the banked expansion RAM cards (slots 0 and 1, src/machine/ram_bank.c),
+//   sized to whatever SRAM the target has left over (ram_bank.h).
+//
+// F1 opens the loader (src/launcher/launcher.c) from the keyboard poll below:
+// an on-device menu that browses the SD card for programs, cartridges and
+// ROMs and puts the chosen one into the machine.
 
 #include <stdio.h>
 #include <string.h>
@@ -63,8 +62,8 @@
 #define PICO_DEFAULT_LED_PIN 25
 #endif
 
-// Phase 11 performance pass (PLAN.md): stock clock is 125MHz on RP2040 /
-// 150MHz on RP2350, and the CPU tick loop (machine_run, below) is
+// Overclock, from the performance pass of 2026-08-06: stock clock is 125MHz
+// on RP2040 / 150MHz on RP2350, and the CPU tick loop (machine_run, below) is
 // unthrottled -- it already runs the emulated 6502 as fast as the interpreter
 // and its per-tick card polling allow (see machine/video.h's note that
 // nothing paces it to a real clock rate yet), so raising clk_sys is a direct,
@@ -78,8 +77,11 @@
 
 // Milestone timestamps printed over USB serial (see boot_mark() below) exist
 // solely to answer "where did the 35 seconds go" empirically rather than by
-// guesswork -- pull them back out once boot time is where PLAN.md Phase 11
-// wants it.
+// guesswork. The aim was a sustained ~1-2 MHz 6502; the performance pass of
+// 2026-08-06 got to ~228 kHz and ~29s from power-on to BASIC, held back by
+// the BIOS being read over XIP on every instruction fetch (machine.c's
+// load_rom_image() says why it stays in flash). Pull these back out once boot
+// time is where it should be.
 static absolute_time_t boot_t0;
 
 static void boot_mark(const char *label) {
@@ -88,10 +90,11 @@ static void boot_mark(const char *label) {
 }
 
 // Brings up the SD card, mounts it, and lists the root directory over USB
-// serial — the Phase 2 "done when" SD check. The mount stays live for the
-// rest of the run: the emulated CF card (Phase 7, src/machine/storage.c) is
-// backed by a file on this volume. Phase 2's dump of the first file found is
-// gone, since that file is now usually the multi-megabyte CF image.
+// serial, which is how the SD driver was first checked on hardware. The mount
+// stays live for the rest of the run: the emulated CF card
+// (src/machine/storage.c) is backed by a file on this volume. The bring-up's
+// dump of the first file found is gone, since that file is now usually the
+// multi-megabyte CF image.
 static void sd_mount(void) {
     sd_bus_init();
     printf("SD: card-detect pin reads %s (polarity unverified on hardware)\n",
@@ -194,15 +197,15 @@ int main(void) {
     sd_mount();
     boot_mark("sd_mount");
     // Must come after the mount above: the emulated CF card is a disk image
-    // on the SD volume (PLAN.md Phase 7).
+    // on the SD volume (storage.h).
     storage_init();
     boot_mark("storage_init");
 
     // Core 1 renders the VDP (video.c's slot-7 register/VRAM model, fed by
     // the CPU running on Core 0 below) to the LCD continuously, and its
     // sample interrupt synthesizes the SID (slot 6) to the speaker — see
-    // src/machine/video_render.c, src/machine/sound_synth.c, and PLAN.md
-    // Phases 4 and 6.
+    // src/machine/video_render.c and src/machine/sound_synth.c. That leaves
+    // Core 0 to the hard-real-time 6502.
     multicore_launch_core1(core1_entry);
 
     machine_init();
@@ -231,10 +234,11 @@ int main(void) {
     // build's maximum in the first place.
     ram_bank_set_active(RAM_BANK_LOW, settings_ram_banks());
 
-    // How much paged RAM this machine presents (PLAN.md §4). The BIOS works
-    // it out for itself with ProbeRAM and shows the result in `MEM`'s HW
-    // byte; this line is just so the size is visible from the host without
-    // recompiling to find out.
+    // How much paged RAM this machine presents: a per-target budget, since
+    // neither chip has SRAM for the full pair of 256 KB cards (ram_bank.h).
+    // The BIOS works it out for itself with ProbeRAM and shows the result in
+    // `MEM`'s HW byte; this line is just so the size is visible from the host
+    // without recompiling to find out.
     printf("RAM: expansion IO 1 = %u of %u banks (%u KB), IO 2 = %u banks (%u KB)\n",
            (unsigned) ram_bank_active(RAM_BANK_LOW),
            (unsigned) ram_bank_banks(RAM_BANK_LOW),
@@ -257,7 +261,7 @@ int main(void) {
     absolute_time_t last_blink = get_absolute_time();
     absolute_time_t last_kbd_poll = get_absolute_time();
 
-    // Backlight sleep (PLAN.md Phase 11): the panel goes dark after the
+    // Backlight sleep: the panel goes dark after the
     // configured idle time and comes back on the next key. Only the backlight
     // sleeps — the 6502 keeps running, audio keeps playing, and the serial
     // console stays live, so nothing is lost by letting it happen mid-session.
@@ -267,8 +271,8 @@ int main(void) {
     // One-shot report of when BASIC actually became ready and how fast the
     // tick loop had to run to get there, so a slow boot can be traced to
     // either a fixed startup cost above (see the boot_mark() trail) or a low
-    // effective 6502 clock (PLAN.md Phase 11 wants ~1-2 MHz sustained).
-    // Pull this back out once boot time is where the plan wants it.
+    // effective 6502 clock (the aim is ~1-2 MHz sustained; see boot_t0
+    // above). Pull this back out once boot time is where it should be.
     bool basic_reported = false;
     uint64_t run_ticks = 0;
     absolute_time_t run_t0 = get_absolute_time();
@@ -308,7 +312,8 @@ int main(void) {
                 int key = kbd_decode(state, code);
                 // F1 belongs to the firmware rather than the machine: it opens
                 // the loader, which stops the 6502 and takes the screen until
-                // it is closed again (PLAN.md Phase 10). Checked after
+                // it is closed again. The emulated keyboard has no function
+                // row, so taking F1 costs the machine nothing. Checked after
                 // kbd_decode() so that call still does its bookkeeping.
                 if (launcher_hotkey(state, code)) {
                     launcher_run();
@@ -325,8 +330,8 @@ int main(void) {
                 }
             }
             // The same poll tracks the keys standing in for a joystick, so
-            // JOY(1) reads whichever of them are held down right now
-            // (PLAN.md Phase 8).
+            // JOY(1) reads whichever of them are held down right now: the
+            // arrows and Space/Z/X/C (kbd.c's joystick_map).
             gpio_joystick1_set(kbd_joystick_state());
             last_kbd_poll = get_absolute_time();
         }

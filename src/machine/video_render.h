@@ -1,7 +1,7 @@
 #ifndef MACHINE_VIDEO_RENDER_H
 #define MACHINE_VIDEO_RENDER_H
 
-// Phase 4: TMS9918 renderer, ported from AC6502-DEV's DOB Display firmware
+// TMS9918 renderer, ported from AC6502-DEV's DOB Display firmware
 // (Firmware/DOB Display/src/main.cpp renderGraphicsI/II/Text/Multicolor/
 // Sprites) to run on Core 1, reading the VRAM/register snapshot video.c
 // refreshes each emulated frame (see video.h). Targets the LCD's 8bpp
@@ -20,7 +20,7 @@
 void video_render_core1_entry(void);
 
 // Hand the panel over to Core 0 and take it back again, for the launcher
-// (PLAN.md Phase 10), which draws its menus with the same lcd_* calls the
+// (src/launcher), which draws its menus with the same lcd_* calls the
 // renderer uses and cannot share the framebuffer or the SPI with it.
 //
 // Suspending blocks until Core 1 is out of the renderer and idling, so the

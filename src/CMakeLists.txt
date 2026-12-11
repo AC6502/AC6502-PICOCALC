@@ -34,7 +34,7 @@ pico_set_program_name(6502-picocalc "6502-picocalc")
 pico_set_program_version(6502-picocalc "1.1.1")
 
 # The emulated 6502's own serial console (6551 ACIA, see src/machine/serial.c)
-# is bridged onto this same USB CDC stdio stream (PLAN.md Phase 3).
+# is bridged onto this same USB CDC stdio stream.
 pico_enable_stdio_usb(6502-picocalc 1)
 pico_enable_stdio_uart(6502-picocalc 0)
 
@@ -47,7 +47,8 @@ target_compile_definitions(6502-picocalc PRIVATE
     # all on a standalone boot with no host attached, so this is a guaranteed
     # tax on every power-on, not just a worst case. Kept short rather than 0
     # so a terminal already open at flash/reset time still catches the early
-    # banner (PLAN.md Phase 11 perf pass — see repo memory boot-time notes).
+    # banner. Cut from 5s to 1s on 2026-08-06, when the performance pass went
+    # after the fixed costs of every boot.
     PICO_STDIO_USB_CONNECT_WAIT_TIMEOUT_MS=1000
     # By default the SDK only writes CDC output while the host asserts DTR,
     # which most terminal apps (CoolTerm, screen, etc.) don't do unless you
@@ -69,7 +70,7 @@ target_link_libraries(6502-picocalc
     # timer — and pico_flash carries its NVRAM (machine/nvram.c).
     pico_aon_timer
     pico_flash
-    # Boot-time overclock (main.c, PLAN.md Phase 11): hardware_clocks for
+    # Boot-time overclock (main.c, machine/settings.c): hardware_clocks for
     # set_sys_clock_khz(), hardware_vreg for the voltage bump that goes with
     # running above the 133MHz rated-safe default.
     hardware_clocks

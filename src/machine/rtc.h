@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 
-// Emulated DS1511Y real-time clock, IO slot 2 ($8800-$8813, see PLAN.md
-// Phase 8 and BIOS.inc's RTC_* equates). Register model ported from
+// Emulated DS1511Y real-time clock, IO slot 2 ($8800-$8813, see BIOS.inc's
+// RTC_* equates). Register model ported from
 // AC6502-DEV's RTCCard (DB Emulator/lib/6502/IO/RTCCard.*), which the
 // TypeScript emulator's RTC.ts matches.
 //
@@ -13,8 +13,9 @@
 // powman timer, via pico_aon_timer) as the single source of truth and just
 // presents it in the DS1511Y's BCD registers. That way the clock stays right
 // no matter how fast or slowly the emulated 6502 is actually being ticked --
-// which matters here, since nothing yet paces the tick loop to a real clock
-// rate (PLAN.md Phase 11).
+// which matters here, since nothing paces the tick loop to a real clock rate
+// (it runs as fast as it can: ~228 kHz at a 200 MHz clk_sys, measured on
+// 2026-08-06).
 //
 // (The rtc_card_ prefix, rather than the rtc_ the other cards' naming would
 // suggest, keeps these clear of the SDK's own rtc_init() and friends in

@@ -91,7 +91,7 @@ void sound_write(uint16_t addr, uint8_t value) {
     publish();
 }
 
-// RAM-resident (PLAN.md Phase 11 perf pass — see machine.c's bus_read()/
+// RAM-resident (performance pass, 2026-08-06 — see machine.c's bus_read()/
 // bus_write() for the measurement and full reasoning): called from
 // machine_run() on every emulated cycle, same as the other cards' tick()s.
 uint8_t __not_in_flash_func(sound_tick)(void) {

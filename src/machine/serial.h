@@ -4,12 +4,12 @@
 #include <stdint.h>
 
 // Emulated R6551AP ACIA (6551), IO slot 4 ($9000-$9003), bridged to the Pico's
-// USB CDC stdio. Register layout/behavior ported from AC6502-DEV's SerialCard
-// (see PLAN.md Phase 3), addr is slot-local (0-3):
+// USB CDC stdio. Register layout/behavior ported from AC6502-DEV's
+// SerialCard; addr is slot-local (0-3):
 //   0 = data (R/W), 1 = status(R)/programmed-reset(W), 2 = command (R/W),
 //   3 = control (R/W).
 //
-// Phase 8 puts the same ACIA on the PicoCalc's side-header UART pins as well
+// The same ACIA is on the PicoCalc's side-header UART pins as well
 // (UART0, GP0 = TX, GP1 = RX), so a real terminal or an XMODEM transfer can
 // talk to the machine with no host computer in the middle. Both links are
 // live at once: bytes the machine sends go out of both, and a byte arriving

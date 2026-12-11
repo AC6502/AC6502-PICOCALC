@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 
-// Emulated MOS 6581 SID, IO slot 6 ($9800-$981C, see PLAN.md Phase 6 and
-// BIOS.inc's SID_* equates). Register model ported from AC6502-DEV's SoundCard
+// Emulated MOS 6581 SID, IO slot 6 ($9800-$981C, see BIOS.inc's SID_*
+// equates). Register model ported from AC6502-DEV's SoundCard
 // (DB Emulator/lib/6502/IO/SoundCard.*); the AV-packet link to the Teensy's
 // separate DOB Display board is dropped, so instead of streaming each
 // register write over a serial link this card just publishes its register

@@ -16,9 +16,10 @@
 #include "media.h"
 #include "cart.h"
 
-// Emulated memory map (PLAN.md §3): $0000-$7FFF RAM, $8000-$9FFF IO (eight
-// $400 slots), $A000-$FFFF ROM. The IO window is decoded in front of ROM, so
-// only the top 24KB of the 32KB BIOS image is ever read as ROM.
+// Emulated memory map, the same as the rest of the family's: $0000-$7FFF
+// RAM, $8000-$9FFF IO (eight $400 slots), $A000-$FFFF ROM, with a cartridge
+// over $C000-$FFFF when one is loaded. The IO window is decoded in front of
+// ROM, so only the top 24KB of the 32KB BIOS image is ever read as ROM.
 #define RAM_SIZE  0x8000
 #define IO_START  0x8000
 #define IO_END    0x9FFF
@@ -39,11 +40,12 @@ static uint8_t ram[RAM_SIZE];
 
 // vrEmu6502New() would malloc() this, but RP2040's heap here is only
 // whatever's left after two fixed 4KB core stacks eat into 264KB of SRAM
-// (PLAN.md §4 -- everything else on this target is already this tight), and
-// this is the one allocation on the whole boot path: a single long-lived
-// instance, never freed, so there is nothing to gain from the heap and a
-// real "Out of memory" panic to lose (hit on real RP2040 hardware once this
-// session's other Phase 11 changes trimmed the margin further). Static
+// (everything else on this target is already this tight; see ram_bank.h's
+// SRAM budget), and this is the one allocation on the whole boot path: a
+// single long-lived instance, never freed, so there is nothing to gain from
+// the heap and a real "Out of memory" panic to lose (hit on real RP2040
+// hardware on 2026-08-06, once the performance pass's other changes trimmed
+// the margin further). Static
 // storage sidesteps the question entirely instead of relitigating exactly
 // how much allocator overhead a 40-ish byte malloc() costs.
 static uint8_t cpu_storage[64] __attribute__((aligned(8)));
@@ -61,17 +63,17 @@ static const uint8_t *cart_image;
 // per access, for the same reason the two pointers are.
 static bool cart_is_banked;
 
-// PLAN.md Phase 11 perf pass: caching the ROM in RAM (only the top 24KB,
+// Performance pass, 2026-08-06: caching the ROM in RAM (only the top 24KB,
 // $A000-$FFFF, is ever read -- $8000-$9FFF is always shadowed by the I/O
 // window above) was tried and measured on real RP2040 hardware short by
 // ~6KB even after giving up its expansion-RAM banks entirely (see
 // ram_bank.h); closing that gap meant shrinking a core's stack sight-unseen,
 // which was judged not worth risking a silent stack-overflow corruption for.
 // RP2350's "plenty of spare SRAM" turned out to be stale too -- the same
-// change overflowed it by ~9KB once actually tried, not the ~285KB PLAN.md
-// assumed -- so this stays flash-resident on both targets rather than carry
-// two different, both-tight RAM budgets. See main.c's boot_mark() trail for
-// how slow that leaves boot.
+// change overflowed it by ~9KB once actually tried, against the ~285KB spare
+// first estimated -- so this stays flash-resident on both targets rather
+// than carry two different, both-tight RAM budgets. See main.c's boot_mark()
+// trail for how slow that leaves boot.
 static void load_rom_image(void) {
     rom_image = media_rom();
 }
@@ -85,7 +87,7 @@ static void load_cart_image(void) {
     cart_is_banked = cart_banked();
 }
 
-// RAM-resident (PLAN.md Phase 11 perf pass): every one of BASIC's own
+// RAM-resident (performance pass, 2026-08-06): every one of BASIC's own
 // instruction fetches from $A000-$FFFF lands here and then in flash (rom_image
 // is a const array), so this dispatch itself competing for the RP2040's 16KB
 // XIP cache against that same flash traffic was pure loss -- measured on real

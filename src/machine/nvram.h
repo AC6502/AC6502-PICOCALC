@@ -1,4 +1,4 @@
-// Phase 8: the DS1511Y's 256 bytes of battery-backed NVRAM (PLAN.md Phase 8).
+// The DS1511Y's 256 bytes of battery-backed NVRAM.
 // The PicoCalc has no coin cell behind the Pico, so "battery-backed" is
 // emulated by keeping the bytes in the last sector of the Pico's own flash:
 // the machine sees a normal NVRAM that survives power cycles, which is what

@@ -9,7 +9,7 @@
 #include "lcd/lcd.h"
 #include "video.h"
 
-// TMS9918 active display area (PLAN.md §2): 256x192, centered on the 320x320
+// TMS9918 active display area: 256x192, centered on the 320x320
 // panel with an equal border on all sides.
 #define ACTIVE_W 256
 #define ACTIVE_H 192
@@ -18,7 +18,8 @@
 
 // Target ~30fps render attempts; lcd_blit_indexed()/lcd_present() are no-ops
 // for anything that hasn't actually changed, so this just bounds how often
-// we re-check (see PLAN.md Phase 1's dirty-rect lesson — repo memory).
+// we re-check. Re-sending pixels that have not changed races the panel's own
+// GRAM scanout and flickers (see lcd.c's dirty-rect tracking).
 #define FRAME_PERIOD_MS 33
 
 // TMS9918A 16-color RGB565 palette, ported from AC6502-DEV's constants.h

@@ -1,5 +1,5 @@
-// Phase 2: SD card block driver — SD bus in SPI mode on SPI0.
-// See sd.h and PLAN.md §2/Phase 2. Implements the standard publicly
+// SD card block driver — SD bus in SPI mode on SPI0.
+// See sd.h for the pins. Implements the standard publicly
 // documented SD-over-SPI command sequence (no vendor SDK/library):
 // CMD0 (idle) -> CMD8 (interface condition, detects v2) -> CMD55+ACMD41
 // (until ready) -> CMD58 (OCR, detects SDHC/SDXC block addressing) or

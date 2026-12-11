@@ -1,11 +1,11 @@
-// Phase 1: LCD driver — ST7365P/ILI9488-compatible 320x320 SPI panel.
+// LCD driver — ST7365P/ILI9488-compatible 320x320 SPI panel.
 //
 // Pin/panel init sequence ported from clockworkpi/PicoCalc's
-// picocalc_helloworld/lcdspi example (see PLAN.md §8 reuse map), adapted to
-// this project's 8bpp-palette framebuffer + DMA line-buffer presentation
-// model. The panel is driven at 18bpp (3 bytes/pixel): the ILI9488/ST7365P
-// controller does not support 16bpp RGB565 over 4-wire SPI, only 18bpp, so
-// each palette entry is expanded to R/G/B bytes at present time.
+// Code/picocalc_helloworld/lcdspi example, adapted to this project's
+// 8bpp-palette framebuffer + DMA line-buffer presentation model. The panel
+// is driven at 18bpp (3 bytes/pixel): the ILI9488/ST7365P controller does
+// not support 16bpp RGB565 over 4-wire SPI, only 18bpp, so each palette
+// entry is expanded to R/G/B bytes at present time.
 #include <stdbool.h>
 #include <string.h>
 
@@ -15,7 +15,8 @@
 
 #include "lcd.h"
 
-// PLAN.md §2: SPI1 SCK=10, MOSI=11, MISO=12, CS=13, DC=14, RST=15.
+// The PicoCalc's LCD pins, from clockworkpi/PicoCalc's Code/ configs:
+// SPI1 SCK=10, MOSI=11, MISO=12, CS=13, DC=14, RST=15.
 #define LCD_SPI      spi1
 #define LCD_PIN_SCK  10
 #define LCD_PIN_MOSI 11
@@ -24,8 +25,9 @@
 #define LCD_PIN_DC   14
 #define LCD_PIN_RST  15
 
-// PLAN.md §2: "25 MHz, up to 50". Start conservative; can be raised once
-// signal integrity on real hardware is confirmed.
+// 25 MHz, though up to 50 was noted as possible when the pins were mapped.
+// Start conservative; can be raised once signal integrity on real hardware
+// is confirmed.
 #define LCD_SPI_BAUDRATE (25 * 1000 * 1000)
 
 static uint8_t framebuffer[LCD_HEIGHT][LCD_WIDTH];
@@ -36,8 +38,8 @@ static uint8_t line_buf[LCD_WIDTH * 3];
 // Bounding box of framebuffer writes since the last lcd_present(). Without
 // this, re-sending the whole panel every frame races the panel's own
 // internal GRAM scanout and tears/flickers anything on screen even when
-// the pixels haven't changed (PLAN.md §7 risk: "dirty-region / changed-
-// line updates").
+// the pixels haven't changed. SPI bandwidth at 320x320 was a known risk from
+// the start, and sending only the dirty region answers both.
 static bool fb_dirty;
 static int dirty_x0, dirty_y0, dirty_x1, dirty_y1;
 
@@ -431,8 +433,8 @@ static inline void lcd_stream_cmd(uint8_t cmd) {
 
 // Pushes framebuffer[y0..y1) x [x0..x1) to the panel. Callers keep this
 // region as small as possible: re-sending pixels that haven't changed
-// races the panel's own free-running GRAM scanout and tears/flickers
-// (PLAN.md §7).
+// races the panel's own free-running GRAM scanout and tears/flickers, and
+// costs SPI bandwidth the panel does not have to spare.
 //
 // CS is held low for the entire CASET/PASET/RAMWR/pixel transaction (only
 // DC toggles), exactly like the ClockworkPi reference's define_region_spi.

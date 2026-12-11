@@ -1,5 +1,6 @@
-// Phase 1: LCD driver — ST7365P/ILI9488-compatible 320x320 SPI panel.
-// See PLAN.md §2 (hardware mapping) and §5 Phase 1.
+// LCD driver — ST7365P/ILI9488-compatible 320x320 SPI panel on SPI1 (pins
+// in lcd.c): an 8bpp palette framebuffer, pushed to the panel a changed
+// region at a time.
 #ifndef LCD_H
 #define LCD_H
 
@@ -15,7 +16,8 @@
 #define LCD_CHAR_ADVANCE_Y (LCD_FONT_HEIGHT + 1)
 
 // A handful of named entries in the 256-slot 8bpp palette; the rest are
-// free for callers (e.g. the future TMS9918 palette in Phase 4).
+// free for callers (e.g. the TMS9918 palette, at video_render.h's
+// VIDEO_PALETTE_BASE).
 enum {
     LCD_COLOR_BLACK = 0,
     LCD_COLOR_WHITE,
@@ -44,11 +46,11 @@ void lcd_put_pixel(int x, int y, uint8_t index);
 
 // Copies an 8bpp `w`x`h` source image (row stride `src_stride` bytes) into
 // the framebuffer at (x,y), adding `palette_base` to every source byte to
-// reach the caller's reserved palette range (see Phase 4's VIDEO_PALETTE_BASE).
+// reach the caller's reserved palette range (see VIDEO_PALETTE_BASE).
 // Only rows whose content actually changed are written/marked dirty, so a
 // caller (e.g. the VDP renderer) can call this every frame unconditionally
 // without racing the panel's own GRAM scanout the way an unconditional
-// full-frame lcd_present() would (see lcd_present() and PLAN.md Phase 1).
+// full-frame lcd_present() would (see lcd_present()).
 void lcd_blit_indexed(int x, int y, int w, int h, const uint8_t *src, int src_stride, uint8_t palette_base);
 
 void lcd_draw_char(int x, int y, char c, uint8_t fg, uint8_t bg);

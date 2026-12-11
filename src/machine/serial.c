@@ -80,8 +80,8 @@
 // stalling the 6502 on a 19200-baud wire byte by byte; when it does fill up,
 // TDRE stays low and the machine waits, exactly as it would on real hardware.
 // USB CDC is not queued — it takes each byte as the transmitter sends it — so
-// the USB console keeps the immediacy it has had since Phase 3 for anything
-// shorter than the queue.
+// the USB console keeps the immediacy it had before the UART was added, for
+// anything shorter than the queue.
 #define SERIAL_TX_QUEUE 1024
 
 // The 6551's sixteen baud rates. Index 0 selects an external 16x receiver
@@ -150,9 +150,9 @@ static inline bool receiver_enabled(void) {
 
 // Pushes each queued byte into the UART's own FIFO as it makes room, which
 // is what paces the line. RAM-resident along with serial_tick() below:
-// called from machine_run() on every emulated cycle (PLAN.md Phase 11 perf
-// pass — see machine.c's bus_read()/bus_write() for the measurement and full
-// reasoning).
+// called from machine_run() on every emulated cycle (performance pass,
+// 2026-08-06 — see machine.c's bus_read()/bus_write() for the measurement and
+// full reasoning).
 static void __not_in_flash_func(drain_tx_queue)(void) {
     while (tx_head != tx_tail && uart_is_writable(SERIAL_UART)) {
         uart_get_hw(SERIAL_UART)->dr = tx_queue[tx_tail];
@@ -279,17 +279,17 @@ void serial_write(uint16_t addr, uint8_t value) {
 
 uint8_t __not_in_flash_func(serial_tick)(void) {
     // Rate-limit RX polling so a byte-at-a-time USB CDC read isn't attempted
-    // every single CPU tick (see AC6502-DEV SerialCard::tick, PLAN.md Phase 3).
+    // every single CPU tick (see AC6502-DEV SerialCard::tick).
     //
     // Nothing is pulled off either link while the receive register is still
     // full: the byte stays where it is — in the UART's FIFO, or in the USB
     // stack's buffer, where the host will be flow-controlled if it backs up —
     // rather than being read here and dropped. That matters for XMODEM
-    // (PLAN.md Phase 10), where a host sends a 132-byte packet as one burst
-    // and every byte of it has to arrive; a real 6551 is fed by a wire that
-    // paces itself, and this is the closest equivalent. An overrun is
-    // reported from the UART's own OE flag, which is where it can genuinely
-    // still happen.
+    // (the BIOS's own LOAD/SAVE with no filename), where a host sends a
+    // 132-byte packet as one burst and every byte of it has to arrive; a real
+    // 6551 is fed by a wire that paces itself, and this is the closest
+    // equivalent. An overrun is reported from the UART's own OE flag, which
+    // is where it can genuinely still happen.
     //
     // Nothing is taken off either link while the receiver is off (DTR clear,
     // the reset state): on a board the byte would be lost on the wire, while
@@ -308,7 +308,7 @@ uint8_t __not_in_flash_func(serial_tick)(void) {
 
             if (!(status & SC_STATUS_RDRF)) {
                 // The side-header UART is checked first; anything it hasn't
-                // sent, the USB console might have (PLAN.md Phase 8).
+                // sent, the USB console might have.
                 int c = uart_is_readable(SERIAL_UART) ? (int) uart_getc(SERIAL_UART)
                                                       : getchar_timeout_us(0);
                 if (c != PICO_ERROR_TIMEOUT) {

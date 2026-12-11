@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 // Emulated banked expansion RAM, IO slots 0 and 1 ($8000-$83FF and
-// $8400-$87FF, see PLAN.md Phase 9 and BIOS.inc's RAM_DATA_L/RAM_BANK_L and
-// RAM_DATA_H/RAM_BANK_H equates). Register model ported from AC6502-DEV's
+// $8400-$87FF, see BIOS.inc's RAM_DATA_L/RAM_BANK_L and RAM_DATA_H/RAM_BANK_H
+// equates). Register model ported from AC6502-DEV's
 // RAMCard (DB Emulator/lib/6502/IO/RAMCard.*), which the TypeScript
 // emulator's RAMBank.ts matches.
 //
@@ -20,10 +20,10 @@
 // Reads decode no registers at all: every address in the window, $3FF
 // included, reads the selected bank's byte.
 
-// Size is a per-target compile budget (PLAN.md §4): the full pair of 256 KB
-// cards is 512 KB, which neither chip has spare once the 32 KB of system RAM,
-// the 16 KB of VRAM and its snapshot, and the 150 KB of canvas + framebuffer
-// are accounted for. What actually fits in the SRAM left over after those:
+// Size is a per-target compile budget: the full pair of 256 KB cards is
+// 512 KB, which neither chip has spare once the 32 KB of system RAM, the
+// 16 KB of VRAM and its snapshot, and the 150 KB of canvas + framebuffer are
+// accounted for. What actually fits in the SRAM left over after those:
 //
 //   RP2040 (264 KB, ~18 KB spare)  IO 1 at 16 banks / 16 KB, IO 2 absent
 //   RP2350 (520 KB)                IO 1 at 256 banks / 256 KB (BANK 0 in
@@ -31,10 +31,10 @@
 //
 // The RP2040 figure is the same 16-bank card AC6502-DEV builds when its own
 // MEM_EXTMEM budget is off. Trading it away to cache the BIOS in RAM instead
-// (PLAN.md Phase 11 perf pass) was tried and measured short by ~6 KB even
+// (performance pass, 2026-08-06) was tried and measured short by ~6 KB even
 // after dropping this card entirely; the same change also overflowed
-// RP2350 by ~9 KB, so the "plenty of spare SRAM" this section used to claim
-// for RP2350 was stale, not just optimistic. Closing either gap meant
+// RP2350 by ~9 KB, so the "plenty of spare SRAM" first estimated for RP2350
+// (~285 KB) was stale, not just optimistic. Closing either gap meant
 // shrinking a core's stack sight-unseen on hardware there's no way to
 // load-test here, which was judged not worth risking a silent stack-overflow
 // corruption for on either target. Both keep reading the ROM straight from
@@ -111,7 +111,8 @@ uint16_t ram_bank_active(ram_bank_id_t card);
 // maximum, so narrowing and later widening again does not lose what was in
 // the banks that were briefly out of reach. There is no memory to reclaim by
 // narrowing — this exists so a machine can be made to look like one with a
-// smaller card fitted (PLAN.md Phase 11's settings screen).
+// smaller card fitted (the launcher's settings screen, stored by
+// machine/settings.c).
 void ram_bank_set_active(ram_bank_id_t card, uint16_t banks);
 
 #endif

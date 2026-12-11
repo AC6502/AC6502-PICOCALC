@@ -4,8 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Phase 10: the on-device loader. Browses the SD card for programs,
-// cartridges and ROMs — the same `Programs/`, `Carts/` and `ROMs/` folders
+// The on-device loader. Browses the SD card for programs, cartridges and
+// ROMs — the same `Programs/`, `Carts/` and `ROMs/` folders
 // AC6502-DEV keeps, and the same three things the desktop emulator can load —
 // and puts the chosen one into the machine.
 //

@@ -6,10 +6,10 @@
 
 #include "hardware/vreg.h"
 
-// Phase 11: the handful of firmware settings that outlive a power cycle —
-// clock speed, how much of the expansion RAM card is visible, backlight
-// brightness, and the idle timeout that blanks the backlight (PLAN.md
-// Phase 11).
+// The handful of firmware settings that outlive a power cycle — clock speed,
+// how much of the expansion RAM card is visible, backlight brightness, and
+// the idle timeout that blanks the backlight. There is no "last disk": there
+// is one CF.IMG, so there is nothing to remember.
 //
 // Persisted the same way machine/nvram.c persists the RTC's NVRAM: a
 // magic-numbered, checksummed record in a reserved flash sector, written back

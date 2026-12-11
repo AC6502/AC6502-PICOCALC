@@ -10,10 +10,10 @@
 
 #include "sound.h"
 
-// PicoCalc PWM speaker pins. PLAN.md §2 lists AUDIO_L as GP28, but the
-// mainboard actually wires the left channel to GP26 and the right to GP27
-// (clockworkpi/PicoCalc: AUDIO_PIN_L / AUDIO_PIN_R), which conveniently puts
-// both channels on one PWM slice. PLAN.md has been corrected to match.
+// PicoCalc PWM speaker pins. This port's first pin map had AUDIO_L on GP28,
+// but the mainboard actually wires the left channel to GP26 and the right to
+// GP27 (clockworkpi/PicoCalc: AUDIO_PIN_L / AUDIO_PIN_R), which conveniently
+// puts both channels on one PWM slice.
 #define AUDIO_PIN_L 26
 #define AUDIO_PIN_R 27
 
@@ -280,7 +280,7 @@ void sound_synth_init(void) {
     // clock with no timer or DMA of its own. Resolution is whatever the
     // system clock affords (~2834 levels at 125MHz, better than the Teensy's
     // 8-bit analogWrite()), and is recomputed here rather than hardcoded so
-    // a later overclock (PLAN.md Phase 11) stays in tune.
+    // the overclock (main.c, machine/settings.c) stays in tune.
     uint32_t period = clock_get_hz(clk_sys) / SID_SAMPLE_RATE;
     pwm_top = (uint16_t) (period - 1);
     // sid_sample() spans 0 .. 15 (master volume) * SID_VOICES * 255 (mix).

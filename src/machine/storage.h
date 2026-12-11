@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 // Emulated CompactFlash card in true-IDE (8-bit LBA) mode, IO slot 3
-// ($8C00-$8C07, see PLAN.md Phase 7 and BIOS.inc's ST_* equates). Register
+// ($8C00-$8C07, see BIOS.inc's ST_* equates). Register
 // model ported from AC6502-DEV's StorageCard (DB Emulator/lib/6502/IO/
 // StorageCard.*), which the TypeScript emulator's Storage.ts matches.
 //

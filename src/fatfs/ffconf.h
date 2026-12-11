@@ -1,7 +1,7 @@
 /*---------------------------------------------------------------------------/
 /  Configurations of FatFs Module
-/  Vendored unmodified from elm-chan FatFs R0.16 w/patch 2 (see PLAN.md
-/  Phase 2) except for four settings, each marked where it is set:
+/  Vendored unmodified from elm-chan FatFs R0.16 w/patch 2 except for four
+/  settings, each marked where it is set:
 /  FF_FS_NORTC, FF_USE_LFN, FF_MAX_LFN and FF_CODE_PAGE. diskio.c is NOT the
 /  stock template; see src/fatfs/diskio.c for the sd/sd.h glue.
 /---------------------------------------------------------------------------*/
@@ -265,7 +265,9 @@
 /  Note that enabling exFAT discards ANSI C (C89) compatibility. */
 
 
-// No RTC yet on this target (see PLAN.md Phase 8); fixed timestamp until then.
+// FatFs is not wired to a clock (there is no get_fattime()), so every file
+// gets this fixed timestamp. The emulated DS1511Y (machine/rtc.c) keeps the
+// machine's time; FatFs does not read it.
 #define FF_FS_NORTC		1
 #define FF_NORTC_MON	1
 #define FF_NORTC_MDAY	1

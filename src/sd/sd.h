@@ -1,7 +1,8 @@
-// Phase 2: SD card block driver — SD bus in SPI mode on SPI0, per PLAN.md §2
-// (SCLK=18, MOSI=19, MISO=16, CS=17, DET=22). Implements just enough of the
-// standard SD-over-SPI command set (CMD0/CMD8/CMD55+ACMD41/CMD58/CMD16/
-// CMD17/CMD24) for FatFs's diskio.c (see src/fatfs/diskio.c) to sit on top;
+// SD card block driver — SD bus in SPI mode on SPI0, on the PicoCalc's pins
+// (SCLK=18, MOSI=19, MISO=16, CS=17, DET=22, from clockworkpi/PicoCalc's
+// Code/ configs). Implements just enough of the standard SD-over-SPI command
+// set (CMD0/CMD8/CMD55+ACMD41/CMD58/CMD16/CMD17/CMD24) for FatFs's diskio.c
+// (see src/fatfs/diskio.c) to sit on top;
 // no vendor library, this is the well-known publicly documented protocol.
 #ifndef SD_H
 #define SD_H
