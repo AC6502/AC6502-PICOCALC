@@ -3,17 +3,18 @@
 
 #include <stdint.h>
 
-// Emulated MOS 6581 SID, IO slot 6 ($9800-$981C, see BIOS.inc's SID_*
-// equates). Register model ported from AC6502-DEV's SoundCard
-// (DB Emulator/lib/6502/IO/SoundCard.*); the AV-packet link to the Teensy's
-// separate DOB Display board is dropped, so instead of streaming each
-// register write over a serial link this card just publishes its register
-// file for the synthesizer running on Core 1 (see src/machine/sound_synth.c).
+// Emulated MOS 6581 SID, IO slot 6 ($9800-$981C, see BIOS.inc's SID_* equates).
+// Register model ported from AC6502-DEV's SoundCard (retired 2026-12-08;
+// AC6502-DEV e73427a^:Firmware/DB Emulator/lib/6502/IO/SoundCard.*); the
+// AV-packet link to the Teensy's separate DOB Display board is dropped, so
+// instead of streaming each register write over a serial link this card just
+// publishes its register file for the synthesizer running on Core 1 (see
+// src/machine/sound_synth.c).
 //
 // Only what the BIOS actually needs is modeled on this side: the write-only
-// register file, and voice 3's phase accumulator + noise LFSR, which
-// ProbeSID reads back through OSC3 ($981B) to decide whether a SID is fitted.
-// Waveform synthesis proper happens on Core 1.
+// register file, and voice 3's phase accumulator + noise LFSR, which ProbeSID
+// reads back through OSC3 ($981B) to decide whether a SID is fitted. Waveform
+// synthesis proper happens on Core 1.
 #define SOUND_NUM_REGISTERS 32
 
 void sound_reset(void);

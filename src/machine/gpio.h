@@ -3,21 +3,20 @@
 
 #include <stdint.h>
 
-// Emulated 65C22 VIA, IO slot 5 ($9400-$940F, see BIOS.inc's GPIO_*
-// equates). Register model ported from AC6502-DEV's GPIOCard
-// (DB Emulator/lib/6502/IO/GPIOCard.*). Port B carries the "matrix
-// keyboard" path (per BIOS's InitKB/Irq comments), fed from the PicoCalc's
-// I2C keyboard via gpio_key_press(); Port A is the PS/2 path, which this
-// hardware has no source for and which reads back idle.
+// Emulated 65C22 VIA, IO slot 5 ($9400-$940F, see BIOS.inc's GPIO_* equates).
+// Register model ported from AC6502-DEV's GPIOCard (retired 2026-12-08;
+// AC6502-DEV e73427a^:Firmware/DB Emulator/lib/6502/IO/GPIOCard.*). Port B
+// carries the "matrix keyboard" path (per BIOS's InitKB/Irq comments), fed from
+// the PicoCalc's I2C keyboard via gpio_key_press(); Port A is the PS/2 path,
+// which this hardware has no source for and which reads back idle.
 //
 // Both ports also carry a joystick, exactly as the reference
 // GPIOJoystickAttachment hangs one off each: the BIOS's ReadJoystick1/2 turn
-// the encoders off (PCR CB2/CA2 high) and read the raw port, so a stick
-// shows through only while no keystroke is being handed over. Ports are
-// active-low, so an untouched stick reads $FF. Port A's stick has nothing
-// wired to it, since the PicoCalc has no second input device, so JOY(2)
-// always reads idle (see BASIC's FnJoy, which returns $FF for a machine with
-// no VIA at all).
+// the encoders off (PCR CB2/CA2 high) and read the raw port, so a stick shows
+// through only while no keystroke is being handed over. Ports are active-low,
+// so an untouched stick reads $FF. Port A's stick has nothing wired to it,
+// since the PicoCalc has no second input device, so JOY(2) always reads idle
+// (see BASIC's FnJoy, which returns $FF for a machine with no VIA at all).
 
 // Joystick button bits, as GPIOJoystickAttachment.h defines them:
 // | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |

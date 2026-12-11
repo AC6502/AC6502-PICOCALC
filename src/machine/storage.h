@@ -5,19 +5,19 @@
 #include <stdint.h>
 
 // Emulated CompactFlash card in true-IDE (8-bit LBA) mode, IO slot 3
-// ($8C00-$8C07, see BIOS.inc's ST_* equates). Register
-// model ported from AC6502-DEV's StorageCard (DB Emulator/lib/6502/IO/
-// StorageCard.*), which the TypeScript emulator's Storage.ts matches.
+// ($8C00-$8C07, see BIOS.inc's ST_* equates). Register model ported from
+// AC6502-DEV's StorageCard (retired 2026-12-08; AC6502-DEV e73427a^:Firmware/DB
+// Emulator/lib/6502/IO/ StorageCard.*), which the TypeScript emulator's
+// Storage.ts matches.
 //
 // The card is backed by a disk-image file on the PicoCalc's SD card
 // (STORAGE_IMAGE_PATH), so the whole BIOS storage stack — LOAD/SAVE/DIR/DEL,
-// BLOAD/BSAVE, DISK n — works against it and survives a power cycle. The
-// image is the same format the `cffs` tool writes, so images can be built on
-// a host and copied to the SD card.
+// BLOAD/BSAVE, DISK n — works against it and survives a power cycle. The image
+// is the same format the `cffs` tool writes, so images can be built on a host
+// and copied to the SD card.
 //
-// Register map (addr & 0x07), read / write:
-//   0 data / data, 1 error / feature, 2 sector count, 3-6 LBA 0-3,
-//   7 status / command.
+// Register map (addr & 0x07), read / write:   0 data / data, 1 error / feature,
+// 2 sector count, 3-6 LBA 0-3,   7 status / command.
 #define STORAGE_IMAGE_PATH "CF.IMG"
 
 // 512-byte sectors; 2048 sectors (1 MB) per BIOS disk bank, 256 banks.

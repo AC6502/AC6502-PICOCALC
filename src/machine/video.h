@@ -4,11 +4,11 @@
 #include <stdint.h>
 
 // Emulated TMS9918A VDP, IO slot 7 ($9C00-$9C01, see BIOS.inc
-// VC_DATA/VC_REG/VC_STATUS). Register/VRAM/address-latch model
-// ported from AC6502-DEV's VideoCard (DB Emulator/lib/6502/IO/VideoCard.*);
-// the AV-packet link to the Teensy's separate DOB Display board is dropped
-// since this port renders directly from the same VRAM (see src/machine/
-// video_render.c, which runs on Core 1).
+// VC_DATA/VC_REG/VC_STATUS). Register/VRAM/address-latch model ported from
+// AC6502-DEV's VideoCard (retired 2026-12-08; AC6502-DEV e73427a^:Firmware/DB
+// Emulator/lib/6502/IO/VideoCard.*); the AV-packet link to the Teensy's
+// separate DOB Display board is dropped since this port renders directly from
+// the same VRAM (see src/machine/ video_render.c, which runs on Core 1).
 #define VIDEO_VRAM_SIZE 16384
 
 void video_reset(void);

@@ -3,22 +3,21 @@
 
 #include <stdint.h>
 
-// Emulated banked expansion RAM, IO slots 0 and 1 ($8000-$83FF and
-// $8400-$87FF, see BIOS.inc's RAM_DATA_L/RAM_BANK_L and RAM_DATA_H/RAM_BANK_H
-// equates). Register model ported from AC6502-DEV's
-// RAMCard (DB Emulator/lib/6502/IO/RAMCard.*), which the TypeScript
-// emulator's RAMBank.ts matches.
+// Emulated banked expansion RAM, IO slots 0 and 1 ($8000-$83FF and $8400-$87FF,
+// see BIOS.inc's RAM_DATA_L/RAM_BANK_L and RAM_DATA_H/RAM_BANK_H equates).
+// Register model ported from AC6502-DEV's RAMCard (retired 2026-12-08;
+// AC6502-DEV e73427a^:Firmware/DB Emulator/lib/6502/IO/RAMCard.*), which the
+// TypeScript emulator's RAMBank.ts matches.
 //
 // Each card presents a 1 KB window with the bank latch in its last byte:
-//   $x000-$x3FE  data — the selected bank's 1 KB
-//   $x3FF        bank latch — a write selects one of 256 banks, and the same
-//                write also lands in the *new* bank's last byte (both
-//                reference implementations do this, so the byte at offset
-//                $3FF of a bank always holds the last latch value written
-//                while that bank was selected)
+// $x000-$x3FE  data — the selected bank's 1 KB   $x3FF        bank latch — a
+// write selects one of 256 banks, and the same                write also lands
+// in the *new* bank's last byte (both                reference implementations
+// do this, so the byte at offset                $3FF of a bank always holds the
+// last latch value written                while that bank was selected)
 //
-// Reads decode no registers at all: every address in the window, $3FF
-// included, reads the selected bank's byte.
+// Reads decode no registers at all: every address in the window, $3FF included,
+// reads the selected bank's byte.
 
 // Size is a per-target compile budget: the full pair of 256 KB cards is
 // 512 KB, which neither chip has spare once the 32 KB of system RAM, the

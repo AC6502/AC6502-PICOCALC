@@ -4,27 +4,26 @@
 #include <stdint.h>
 
 // Emulated DS1511Y real-time clock, IO slot 2 ($8800-$8813, see BIOS.inc's
-// RTC_* equates). Register model ported from
-// AC6502-DEV's RTCCard (DB Emulator/lib/6502/IO/RTCCard.*), which the
-// TypeScript emulator's RTC.ts matches.
+// RTC_* equates). Register model ported from AC6502-DEV's RTCCard (retired
+// 2026-12-08; AC6502-DEV e73427a^:Firmware/DB Emulator/lib/6502/IO/RTCCard.*),
+// which the TypeScript emulator's RTC.ts matches.
 //
-// Where the Teensy card counts CPU cycles to advance its own copy of the
-// time, this one keeps the Pico's always-on timer (the RP2040 RTC / RP2350
-// powman timer, via pico_aon_timer) as the single source of truth and just
-// presents it in the DS1511Y's BCD registers. That way the clock stays right
-// no matter how fast or slowly the emulated 6502 is actually being ticked --
-// which matters here, since nothing paces the tick loop to a real clock rate
-// (it runs as fast as it can: ~228 kHz at a 200 MHz clk_sys, measured on
-// 2026-08-06).
+// Where the Teensy card counts CPU cycles to advance its own copy of the time,
+// this one keeps the Pico's always-on timer (the RP2040 RTC / RP2350 powman
+// timer, via pico_aon_timer) as the single source of truth and just presents it
+// in the DS1511Y's BCD registers. That way the clock stays right no matter how
+// fast or slowly the emulated 6502 is actually being ticked -- which matters
+// here, since nothing paces the tick loop to a real clock rate (it runs as fast
+// as it can: ~228 kHz at a 200 MHz clk_sys, measured on 2026-08-06).
 //
 // (The rtc_card_ prefix, rather than the rtc_ the other cards' naming would
 // suggest, keeps these clear of the SDK's own rtc_init() and friends in
 // hardware_rtc, which pico_aon_timer pulls in on RP2040.)
 //
 // SETTIME/SETDATE therefore set the Pico's clock, and TIME/DATE read it back.
-// The 256 bytes of battery-backed NVRAM behind registers $10/$13 live in
-// flash (see src/machine/nvram.c), so NVRAM -- and the BIOS's ProbeRTC
-// read-back probe that decides HW_RTC -- survive a power cycle.
+// The 256 bytes of battery-backed NVRAM behind registers $10/$13 live in flash
+// (see src/machine/nvram.c), so NVRAM -- and the BIOS's ProbeRTC read-back
+// probe that decides HW_RTC -- survive a power cycle.
 void rtc_card_init(void);
 
 // Clears the alarm/watchdog/control state and raises the kickstart flag, as
