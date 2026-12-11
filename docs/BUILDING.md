@@ -8,7 +8,7 @@ For changing the firmware. To install a release, see the [README](../README.md).
 - The SDK itself is vendored in `pico-sdk/`, so there is nothing to fetch.
 
 `build.sh` sets `PICO_SDK_PATH` for you and prepends the toolchain to `PATH`.
-It defaults to `~/toolchains/arm-gnu-toolchain-15.2.rel1-darwin-arm64-arm-none-eabi/bin`
+It defaults to `~/toolchains/arm-gnu-toolchain-16.2.rel1-darwin-arm64-arm-none-eabi/bin`
 (a plain tarball extract — the Homebrew cask installs via a GUI pkg installer
 that can't be authorized headlessly). Point `TOOLCHAIN_BIN` somewhere else if
 yours lives elsewhere:

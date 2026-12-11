@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # can't be authorized headlessly, so the toolchain may be a plain tarball
 # extracted to ~/toolchains instead. Set TOOLCHAIN_BIN if yours differs; an
 # arm-none-eabi-gcc already on PATH (Homebrew's formula, say) is used as is.
-TOOLCHAIN_BIN="${TOOLCHAIN_BIN:-$HOME/toolchains/arm-gnu-toolchain-15.2.rel1-darwin-arm64-arm-none-eabi/bin}"
+TOOLCHAIN_BIN="${TOOLCHAIN_BIN:-$HOME/toolchains/arm-gnu-toolchain-16.2.rel1-darwin-arm64-arm-none-eabi/bin}"
 if [ -d "$TOOLCHAIN_BIN" ]; then
     export PATH="$TOOLCHAIN_BIN:$PATH"
 elif ! command -v arm-none-eabi-gcc >/dev/null 2>&1; then
