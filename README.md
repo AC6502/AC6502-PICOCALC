@@ -7,7 +7,7 @@ AC6502-PICOCALC is firmware for the [ClockworkPi PicoCalc](https://www.clockwork
 keyboard, a screen and a Raspberry Pi Pico inside. It turns the handheld into an ACE, an AC6502 65C02 computer: the
 real BIOS, BASIC and Monitor, on the handheld's own screen, keyboard and speaker.
 
-**[Website](https://ac6502.org)** · **[Docs](https://docs.ac6502.org/using/picocalc)** · **[Download](https://github.com/AC6502/AC6502-PICOCALC/releases/latest)**
+**[Website](https://ac6502.org)** · **[Docs](https://docs.ac6502.org)** · **[Download](https://github.com/AC6502/AC6502-PICOCALC/releases/latest)**
 
 ## What it is
 
@@ -44,11 +44,13 @@ anything on the SD card carry over — as, up to v1.0.3, did a ROM loaded from
 the SD card, which is worth reading [The ROM socket](docs/PORT.md#the-rom-socket)
 about before assuming a new firmware means a new BIOS.
 
-Then press the PicoCalc's power button. [The PicoCalc page in the docs](https://docs.ac6502.org/using/picocalc)
+Then press the PicoCalc's power button. [Using the PicoCalc](docs/USING.md)
 covers the rest: the SD card, typing on it, the **F1** launcher, the settings and the serial port.
 
 ## More in this repository
 
+- **[docs/USING.md](docs/USING.md):** using the handheld: the SD card, typing, the **F1** launcher, the settings and the
+  serial port.
 - **[docs/PORT.md](docs/PORT.md):** how the port works: the machine it emulates and the places it knowingly differs
   from the reference, the ROM socket, flash cartridges, the SD card, the controls and settings, and the Pico 1 and
   Pico 2 compared.

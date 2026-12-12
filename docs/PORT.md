@@ -2,7 +2,7 @@
 
 The machine this firmware runs, where it knowingly differs from the reference, and how its ROM socket,
 cartridges, SD card and settings behave. Using the handheld is covered in
-[the docs](https://docs.ac6502.org/using/picocalc); this page is the detail behind it, for a program that depends
+[USING.md](USING.md); this page is the detail behind it, for a program that depends
 on it or for changing the firmware. The [README](../README.md) says how to install it.
 
 ## Hardware Emulation
