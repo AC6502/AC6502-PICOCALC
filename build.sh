@@ -36,5 +36,9 @@ for BOARD in "${BOARDS[@]}"; do
     cmake --build "$BUILD_DIR" -j"$(sysctl -n hw.ncpu)"
     OUT="$SCRIPT_DIR/build/6502-picocalc-$BOARD.uf2"
     cp "$BUILD_DIR/src/6502-picocalc.uf2" "$OUT"
+    # The compiler this build folder was configured with, which a later change to
+    # TOOLCHAIN_BIN or PATH doesn't alter. docs/BUILDING.md names the release's.
+    CC="$(sed -n 's/^CMAKE_C_COMPILER:[A-Z]*=//p' "$BUILD_DIR/CMakeCache.txt")"
     echo "==> $OUT"
+    echo "    built with $("$CC" --version | sed -n 1p)"
 done
