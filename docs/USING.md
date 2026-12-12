@@ -77,7 +77,7 @@ attached still run.
 The PicoCalc's keyboard does the job of the AC6502's own. Everything you type arrives in
 capitals, because that is all the machine's own keyboard has ever sent, and
 <kbd>Ctrl</kbd> makes the control codes it always did — <kbd>Ctrl</kbd>+<kbd>C</kbd>
-stops a program, and the rest are in [The keyboard](https://docs.ac6502.org/using/keyboard).
+stops a program, and the rest are in [The keyboard](https://docs.ac6502.org/ace/using/keyboard).
 
 The arrow pad is the four cursor keys. <kbd>Del</kbd> and <kbd>Ins</kbd> are the
 keys of those names. The keys an AC6502 has never had — the function row,
@@ -102,7 +102,7 @@ of that is.
 
 `CF.IMG` on the SD card is the machine's memory card. `DIR`, `LOAD`, `SAVE` and
 `BLOAD`/`BSAVE` all work against it, and what you save is still there after the
-battery runs out. [Storage](https://docs.ac6502.org/using/storage) covers all of it; nothing about it
+battery runs out. [Storage](https://docs.ac6502.org/ace/using/storage) covers all of it; nothing about it
 is particular to the handheld.
 
 It starts one megabyte long and grows a megabyte at a time as you use higher
@@ -174,7 +174,7 @@ own 32 KB, so a BASIC program can't tell the two apart.
 The machine's serial port comes out in two places at once: over USB from the
 Pico, and on the pins of the PicoCalc's side header. Open either at
 19200 8-N-1 and you have the same terminal described in
-[Serial and a terminal](https://docs.ac6502.org/using/serial) — a console when the machine has no
+[Serial and a terminal](https://docs.ac6502.org/ace/using/serial) — a console when the machine has no
 screen yet, XModem transfers, and a second window onto the Monitor.
 
 ### Two places it isn't the real thing

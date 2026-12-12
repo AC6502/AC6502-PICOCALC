@@ -61,8 +61,7 @@ covers the rest: the SD card, typing on it, the **F1** launcher, the settings an
 - **[test/cart/](test/cart/README.md)** and **[test/storage/](test/storage/README.md):** the tests of the cartridge
   mapper and the CompactFlash card, run on a desktop.
 
-AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org) and
-[the family in the docs](https://docs.ac6502.org/family/).
+AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org).
 
 ## Credits
 
