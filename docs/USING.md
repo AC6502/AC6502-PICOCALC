@@ -7,8 +7,9 @@ an AC6502 — the same ROM, the same BASIC, the same Monitor, the same
 cards answering in the same slots.
 
 **It runs BIOS 1.6.** The handheld is an AC6502 with a TMS9918A video card, so in [the docs](https://docs.ac6502.org) read
-what they say about BIOS 1.x. Three things there came in 1.7 and 1.8: the serial mirror, `GOTO` and `GOSUB` at the prompt,
-and a better look for the sound chip and the memory card at power-on. [Load ROM](#the-launcher) puts a newer BIOS in.
+what they say about BIOS 1.x. Some things there came later: in 1.7 and 1.8 the serial mirror, `GOTO` and `GOSUB` at the prompt, and a
+better look for the sound chip and the memory card at power-on, and in 1.9 four fixes, among them a comparison inside a
+comparison (`3>(1=1)`). [Load ROM](#the-launcher) puts a newer BIOS in.
 
 It's a pocket machine rather than a program on a laptop. There's no operating
 system underneath and nothing to launch: one file goes onto the Pico, and from
