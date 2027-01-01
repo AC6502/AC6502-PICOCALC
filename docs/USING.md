@@ -118,7 +118,8 @@ are the machine's own eight-character names.
 
 <kbd>F1</kbd> opens the launcher, at any time. It runs outside the emulated
 machine, so it opens even if a cartridge has locked the 6502 up solid — which
-makes it the way out of anything.
+makes it the way out of anything. The bar across the top gives the firmware's
+version, from v1.3.1 on.
 
 | Item | What it does |
 |---|---|
