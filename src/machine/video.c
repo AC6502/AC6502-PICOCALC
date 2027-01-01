@@ -4,15 +4,13 @@
 
 #include "pico.h"
 
-// Frame-interrupt (vblank) timing assumes a nominal 1MHz 6502 clock, matching
-// AC6502-DEV's cachedCpuFrequency default. The tick loop (machine_run) isn't
-// paced to any real rate: it runs as fast as it can, which was ~228 kHz at a
-// 200 MHz clk_sys when measured on 2026-08-06. So on real hardware vblank
-// IRQs and the Core-1 snapshot below come at that fraction of 60Hz (~14Hz
-// then), not at true 60Hz. Nothing depends on real-time frame pacing: the
-// SID synth keeps its own sample clock (sound_synth.c). Revisit if the CPU is
-// ever paced to a real clock.
-#define VIDEO_CPU_HZ 1000000
+#include "machine.h"
+
+// Frame-interrupt (vblank) timing counts CPU cycles at the machine's 1 MHz,
+// which main.c holds it to, so vblank IRQs and the Core-1 snapshot below come
+// at 60Hz. They slow down with the 6502 whenever it can't keep up. The SID
+// synth doesn't: it keeps its own sample clock (sound_synth.c).
+#define VIDEO_CPU_HZ MACHINE_CPU_HZ
 #define VIDEO_FRAME_HZ 60
 
 // R1 bit 5 = frame-interrupt enable.
@@ -104,17 +102,18 @@ void video_write(uint16_t slot_addr, uint8_t value) {
     }
 }
 
-// RAM-resident along with video_tick() below: called from machine_run() on
-// every emulated cycle (performance pass, 2026-08-06 — see machine.c's
-// bus_read()/bus_write() for the measurement and full reasoning).
+// RAM-resident along with video_tick() below, which machine.c's sync_cards()
+// calls throughout a run (see bus_read() there for the reasoning).
 static void __not_in_flash_func(video_snapshot)(void) {
     memcpy(shared_vram, vram, sizeof(shared_vram));
     memcpy(shared_registers, registers, sizeof(shared_registers));
 }
 
-uint8_t __not_in_flash_func(video_tick)(void) {
-    if (++cycle_count >= cycles_per_frame) {
-        cycle_count = 0;
+uint8_t __not_in_flash_func(video_tick)(uint32_t cycles) {
+    cycle_count += cycles;
+    if (cycle_count >= cycles_per_frame) {
+        // What is left over belongs to the next frame.
+        cycle_count %= cycles_per_frame;
         // The flag is only raised at all when R1's interrupt-enable bit is
         // set; with it clear the part never asserts its interrupt line, which
         // is the state the BIOS leaves it in (InitVideo writes R1 = $D0).
@@ -127,6 +126,10 @@ uint8_t __not_in_flash_func(video_tick)(void) {
     // tick the frame happened to end on would only be seen if that tick fell
     // on an instruction boundary, so most frames' interrupts would be missed.
     return (status & VIDEO_STATUS_IRQ) ? 0x80 : 0x00;
+}
+
+uint32_t __not_in_flash_func(video_next_event)(void) {
+    return cycles_per_frame - cycle_count;
 }
 
 const uint8_t *video_snapshot_vram(void) {

@@ -58,6 +58,14 @@ void kbd_init(void);
 // See kbd_decode() for what that byte is.
 int kbd_poll(void);
 
+// Reads the key FIFO without waiting for it: call it often, and it returns 1
+// each time a read comes back, with state and code filled (both 0 if no event
+// was pending), about every 21 ms. In between, and for as long as the
+// controller doesn't answer, it returns 0. This is what the run loop uses, so
+// that the 6502 carries on meanwhile; the calls below all block, and see out a
+// read this one has under way first.
+int kbd_task(uint8_t *state, uint8_t *code);
+
 // Raw FIFO read for diagnostics: 0 on a successful I2C round trip (state
 // and code filled, both 0 if no event is pending), -1 on I2C error (no
 // ACK/timeout talking to the controller at all). kbd_poll() is built on

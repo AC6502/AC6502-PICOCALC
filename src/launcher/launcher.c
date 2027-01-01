@@ -219,9 +219,6 @@ static uint16_t pool_used;
 static int file_count;
 static bool file_list_clipped;
 
-// Read into RAM a chunk at a time on the way to the machine's memory.
-static uint8_t copy_buffer[512];
-
 // Directory listing, sorted, dot-files and sub-folders left out. An insertion
 // sort because the list is short and it costs no extra memory.
 static FRESULT read_folder(const char *folder) {
@@ -292,18 +289,14 @@ static bool load_program(const char *path, const char *name) {
         return false;
     }
 
-    uint16_t addr = MACHINE_PROGRAM_ADDRESS;
-    for (;;) {
-        UINT got = 0;
-        if (f_read(&file, copy_buffer, sizeof(copy_buffer), &got) != FR_OK) {
-            f_close(&file);
-            show_message_and_wait("READ ERROR");
-            return false;
-        }
-        if (got == 0) break;
-        for (UINT i = 0; i < got; i++) machine_poke(addr++, copy_buffer[i]);
-    }
+    // Straight into the machine's memory, which has room for it (checked above).
+    UINT got = 0;
+    FRESULT fr = f_read(&file, machine_program_memory(), (UINT) size, &got);
     f_close(&file);
+    if (fr != FR_OK || got != (UINT) size) {
+        show_message_and_wait("READ ERROR");
+        return false;
+    }
 
     // Writing the image straight into RAM skips BASIC's own LOAD, which is
     // what would otherwise move the end-of-program pointers. Left alone,

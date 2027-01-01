@@ -32,10 +32,14 @@ void serial_reset(void);
 uint8_t serial_read(uint16_t addr);
 void serial_write(uint16_t addr, uint8_t value);
 
-// Call once per emulated CPU clock tick. Polls the UART and USB CDC for an
+// Carries the card on by `cycles` CPU clock cycles. Polls the UART and USB CDC for an
 // incoming byte (rate-limited) and pushes transmitted bytes out. Returns the
 // status register; bit 7 (SC_STATUS_IRQ) set means the card wants an IRQ
 // serviced.
-uint8_t serial_tick(void);
+uint8_t serial_tick(uint32_t cycles);
+
+// Cycles until the links are next looked at, which is also when a queued byte
+// can next move on: how long machine_run() can leave the card alone.
+uint32_t serial_next_event(void);
 
 #endif

@@ -87,12 +87,48 @@ static void load_cart_image(void) {
     cart_is_banked = cart_banked();
 }
 
+// The cards run behind the 6502 and are caught up only when it can matter: when
+// one has something to do, and around an access to one. Most cycles do neither,
+// and checking every card on every cycle was most of what the emulator did
+// (about 110 of its 150 instructions for each 6502 cycle, measured on
+// 2027-01-01). Nothing the 6502 can see is different for it: see
+// test/machine/lockstep.sh.
+static uint32_t unsynced; // cycles the 6502 has run that the cards have not
+static uint32_t sync_due; // how many of those bring on the next event
+
+static void __not_in_flash_func(sync_cards)(void) {
+    uint32_t cycles = unsynced;
+    unsynced = 0;
+
+    uint8_t serial_status = serial_tick(cycles);
+    uint8_t video_irq = video_tick(cycles);
+    uint8_t gpio_irq = gpio_tick(cycles);
+    sound_tick(cycles);    // no interrupt line; drives voice 3's OSC3 readback only
+    rtc_card_tick(cycles); // no interrupt line either (see rtc.h)
+    *vrEmu6502Int(cpu) = ((serial_status & 0x80) || video_irq || (gpio_irq & 0x80)) ? IntRequested : IntCleared;
+
+    // The serial card's is never more than 64 cycles off, which is often enough
+    // for the clock card too.
+    sync_due = serial_next_event();
+    uint32_t video_due = video_next_event();
+    if (video_due < sync_due) sync_due = video_due;
+    uint32_t gpio_due = gpio_next_event();
+    if (gpio_due < sync_due) sync_due = gpio_due;
+}
+
+// Before the 6502 reaches a card: bring the cards up to the instruction doing
+// it, so a timer or a counter reads what it should, and have them looked at
+// again straight after, since the access may have changed the interrupt line or
+// started a timer.
+static inline void card_access(void) {
+    if (unsynced) sync_cards();
+    sync_due = 0;
+}
+
 // RAM-resident (performance pass, 2026-08-06): every one of BASIC's own
 // instruction fetches from $A000-$FFFF lands here and then in flash (rom_image
 // is a const array), so this dispatch itself competing for the RP2040's 16KB
-// XIP cache against that same flash traffic was pure loss -- measured on real
-// hardware at ~225kHz effective 6502 clock against a ~1-2MHz target (see
-// main.c's boot_mark() trail). Keeping the trampoline out of flash can't help
+// XIP cache against that same flash traffic was pure loss. Keeping the trampoline out of flash can't help
 // the ROM reads themselves (those still miss), but it stops the two from
 // evicting each other's cache lines. See sound.c's sound_registers() for the
 // same reasoning applied earlier, for a different reason (ISR-callable).
@@ -106,6 +142,7 @@ static uint8_t __not_in_flash_func(bus_read)(uint16_t addr, bool isDbg) {
         uint16_t offset = addr - IO_START;
         uint8_t slot = offset >> 10;
         uint16_t slot_addr = offset & 0x3FF;
+        if (slot >= 4 || slot == 2) card_access(); // not RAM or storage, which run on no clock
         switch (slot) {
             case 0: return ram_bank_read(RAM_BANK_LOW, slot_addr); // IO 1: RAM bank low
             case 1: return ram_bank_read(RAM_BANK_HIGH, slot_addr); // IO 2: RAM bank high
@@ -141,6 +178,7 @@ static void __not_in_flash_func(bus_write)(uint16_t addr, uint8_t val) {
         uint16_t offset = addr - IO_START;
         uint8_t slot = offset >> 10;
         uint16_t slot_addr = offset & 0x3FF;
+        if (slot >= 4 || slot == 2) card_access(); // not RAM or storage, which run on no clock
         switch (slot) {
             case 0: ram_bank_write(RAM_BANK_LOW, slot_addr, val); break; // IO 1: RAM bank low
             case 1: ram_bank_write(RAM_BANK_HIGH, slot_addr, val); break; // IO 2: RAM bank high
@@ -219,6 +257,7 @@ void machine_reset(bool cold_start) {
     }
 
     vrEmu6502Reset(cpu);
+    unsynced = 0;
 }
 
 uint8_t machine_peek(uint16_t addr) {
@@ -227,6 +266,10 @@ uint8_t machine_peek(uint16_t addr) {
 
 void machine_poke(uint16_t addr, uint8_t value) {
     bus_write(addr, value);
+}
+
+uint8_t *machine_program_memory(void) {
+    return &ram[MACHINE_PROGRAM_ADDRESS];
 }
 
 static uint16_t peek_word(uint16_t addr) {
@@ -254,17 +297,23 @@ bool machine_set_program_end(uint16_t length) {
     return true;
 }
 
-void __not_in_flash_func(machine_run)(uint32_t ticks) {
-    vrEmu6502Interrupt *irq = vrEmu6502Int(cpu);
+uint32_t __not_in_flash_func(machine_run)(uint32_t cycles) {
+    uint32_t ran = 0;
 
-    for (uint32_t i = 0; i < ticks; i++) {
-        vrEmu6502Tick(cpu);
+    // Between runs a key may have been pressed or the machine reset, so the
+    // cards are looked at after the first instruction.
+    sync_due = 0;
 
-        uint8_t serial_status = serial_tick();
-        uint8_t video_irq = video_tick();
-        uint8_t gpio_irq = gpio_tick();
-        sound_tick(); // no interrupt line; drives voice 3's OSC3 readback only
-        rtc_card_tick();   // no interrupt line either (see rtc.h)
-        *irq = ((serial_status & 0x80) || video_irq || (gpio_irq & 0x80)) ? IntRequested : IntCleared;
+    while (ran < cycles) {
+        // A whole instruction at a time. The core does all of an instruction's
+        // work in its first cycle and only looks at the interrupt line between
+        // instructions, so nothing is lost by it.
+        uint32_t n = vrEmu6502InstCycle(cpu);
+        ran += n;
+        unsynced += n;
+        if (unsynced >= sync_due) sync_cards();
     }
+
+    if (unsynced) sync_cards();
+    return ran;
 }

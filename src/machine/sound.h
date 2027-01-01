@@ -24,10 +24,10 @@ void sound_reset(void);
 uint8_t sound_read(uint16_t addr);
 void sound_write(uint16_t addr, uint8_t value);
 
-// Call once per emulated CPU clock tick (mirrors serial_tick()/video_tick()).
+// Carries the card on by `cycles` CPU clock cycles (mirrors serial_tick()/video_tick()).
 // Advances voice 3's phase accumulator and clocks the noise LFSR so OSC3
 // reads back live. Always returns 0x00: the SID has no interrupt line.
-uint8_t sound_tick(void);
+uint8_t sound_tick(uint32_t cycles);
 
 // The live register file, for Core 1's synthesizer. Single writer (Core 0,
 // via sound_write()), single reader; individual bytes never tear, and

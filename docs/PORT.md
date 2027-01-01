@@ -26,13 +26,13 @@ synthesizes the SID.
 
 Five places knowingly differ from the reference: the VDP status register's
 fifth-sprite and collision bits always read 0 (sprites are rasterized on the
-other core); the emulated CPU is not paced to a fixed clock rate — it runs as
-fast as the board manages; a byte that arrives while the ACIA's receiver is
+other core); the emulated CPU keeps 1 MHz on average rather than cycle by cycle
+— see [Speed](#speed); a byte that arrives while the ACIA's receiver is
 off waits on the link instead of being lost on the wire, which only matters for
-the few hundred cycles between reset and the BIOS's `InitSC`; and a flash
-cartridge's program and erase complete instantly, which is a consequence of the
-second one and is worth reading [Flash carts](#flash-carts) about if you are
-writing a cartridge that programs itself; and the keyboard is the simpler one
+the few hundred cycles between reset and the BIOS's `InitSC`; a flash
+cartridge's program and erase complete instantly, which is worth reading
+[Flash carts](#flash-carts) about if you are writing a cartridge that programs
+itself; and the keyboard is the simpler one
 the reference had before the machine's keyboard learned to share its port with
 the joystick. Nothing in the BIOS or BASIC depends on any of them.
 
@@ -180,7 +180,7 @@ Tried on a PicoCalc with a Pico 2, 2027-01-01: a 512 KB cartridge shows a pictur
 and a save is there after a reset, after a power-off, and from its `.sav` when the cartridge is loaded again.
 
 **The knowing difference:** program and erase complete instantly here. The
-emulated CPU is not paced to a fixed clock, so there is no cycle count to hang a
+firmware doesn't model how long the chip takes, so there is no cycle count to hang a
 busy window on. Both standard polling loops still terminate, so ordinary save
 code works — but a routine that programs the chip while *running from it* works
 here and hangs on real hardware, where a busy chip answers every read with status
@@ -268,7 +268,7 @@ Stored in flash and applied on every boot:
 
 | Setting | Notes |
 |---|---|
-| Clock speed | Stock or 200 MHz. Takes effect on the next power-on. |
+| Clock speed | The Pico's own: stock or 200 MHz. The 6502 is held to 1 MHz at either. Takes effect on the next power-on. |
 | Expansion RAM | Narrows the IO 1 card below what the build fitted. |
 | Backlight | Applied as you adjust it. |
 | Sleep after | Blanks the backlight when idle; any key brings it back. The machine keeps running. |
@@ -296,9 +296,28 @@ The BIOS probes every slot, so both boot correctly — only the amount of paged
 RAM differs, and `MEM` reports what answered. BASIC itself only ever uses
 BANK 0, which lives in system RAM, so it is unaffected either way.
 
-**On speed:** the BIOS ROM is read from flash over XIP rather than copied into
-RAM (there isn't room on either board — see the note in
-[`src/machine/machine.c`](../src/machine/machine.c)), which is the dominant cost in
-the emulated CPU's throughput. Expect a boot-to-BASIC of around 30 seconds on a
-Pico 1 rather than the second or two the real hardware takes. It is slow, but
-it is stable, and everything else works as it should.
+## Speed
+
+The 6502 runs at 1 MHz, as on the real machines. The firmware runs about 256
+cycles as fast as it can, then waits until they should have taken that long, so
+at any moment the machine is within about a quarter of a millisecond of the
+clock. Two things can still hold it up, and it doesn't race to catch up after
+them: the SD card, and writing the Pico's own flash. The launcher stops it
+altogether.
+
+Three things make that possible, and a change to the firmware should keep them:
+
+- **Nothing in the run loop waits for the keyboard.** Its controller needs 16 ms
+  to answer and the bus to it is slow, about 21 ms for each read.
+  `kbd_task()` starts each part of a read and comes back for it.
+- **The cards are caught up only when it can matter**: when a timer, a frame or
+  the serial port is due, and at each access to a card. To the 6502 that is the
+  same as running them on every cycle. `test/machine/lockstep.sh` checks that it
+  is, against v1.2.0, which did.
+- **What runs all the time is in RAM.** The BIOS ROM and the 6502's instructions
+  stay in flash, for which there is no room in RAM on either board.
+
+Over USB, the firmware says at each power-on what clock it ran at on the way to
+BASIC, and how much of the processor's time that took.
+
+v1.2.0 and before had no fixed clock, and ran at under half the speed.

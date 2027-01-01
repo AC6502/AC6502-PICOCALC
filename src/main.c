@@ -63,26 +63,22 @@
 #define PICO_DEFAULT_LED_PIN 25
 #endif
 
-// Overclock, from the performance pass of 2026-08-06: stock clock is 125MHz
-// on RP2040 / 150MHz on RP2350, and the CPU tick loop (machine_run, below) is
-// unthrottled -- it already runs the emulated 6502 as fast as the interpreter
-// and its per-tick card polling allow (see machine/video.h's note that
-// nothing paces it to a real clock rate yet), so raising clk_sys is a direct,
-// linear lever on emulated MHz. Which speed is used is a stored setting now
-// (machine/settings.c), defaulting to the 200MHz step every build up to this
-// one ran at unconditionally; the voltage that goes with it comes from the
-// same table. If a build proves unstable on real hardware (hangs, garbled
-// LCD/SD), the stock step is the one to fall back to -- there is no watchdog
-// recovery from a bad overclock, which is why the table only offers speeds
-// this project has actually run.
+// The system clock is a stored setting (machine/settings.c), defaulting to the
+// 200MHz step every build before the setting ran at; stock is 125MHz on RP2040
+// and 150MHz on RP2350. The voltage that goes with it comes from the same table.
+// The 6502 is held to its own 1 MHz in the run loop below whichever is chosen;
+// what the faster step buys is room to spare. If a build proves unstable on real
+// hardware (hangs, garbled LCD/SD), the stock step is the one to fall back to --
+// there is no watchdog recovery from a bad overclock, which is why the table
+// only offers speeds this project has actually run.
 
-// Milestone timestamps printed over USB serial (see boot_mark() below) exist
-// solely to answer "where did the 35 seconds go" empirically rather than by
-// guesswork. The aim was a sustained ~1-2 MHz 6502; the performance pass of
-// 2026-08-06 got to ~228 kHz and ~29s from power-on to BASIC, held back by
-// the BIOS being read over XIP on every instruction fetch (machine.c's
-// load_rom_image() says why it stays in flash). Pull these back out once boot
-// time is where it should be.
+// How far the machine may fall behind the clock and still be let catch up. Past
+// this -- the SD card, a flash write, the launcher -- the time is let go, rather
+// than run off at full speed afterwards.
+#define MACHINE_CATCH_UP_US 20000
+
+// Milestone timestamps printed over USB serial (see boot_mark() below), so a
+// slow boot can be traced to what was slow.
 static absolute_time_t boot_t0;
 
 static void boot_mark(const char *label) {
@@ -260,7 +256,6 @@ int main(void) {
 
     uint32_t heartbeat = 0;
     absolute_time_t last_blink = get_absolute_time();
-    absolute_time_t last_kbd_poll = get_absolute_time();
 
     // Backlight sleep: the panel goes dark after the
     // configured idle time and comes back on the next key. Only the backlight
@@ -269,37 +264,52 @@ int main(void) {
     absolute_time_t last_activity = get_absolute_time();
     bool backlight_asleep = false;
 
-    // One-shot report of when BASIC actually became ready and how fast the
-    // tick loop had to run to get there, so a slow boot can be traced to
-    // either a fixed startup cost above (see the boot_mark() trail) or a low
-    // effective 6502 clock (the aim is ~1-2 MHz sustained; see boot_t0
-    // above). Pull this back out once boot time is where it should be.
+    // One-shot report of when BASIC became ready, the 6502 clock it took to get
+    // there, and how much of this core's time went on it. Under 100% means the
+    // 6502 is running at its full 1 MHz with time left over.
     bool basic_reported = false;
-    uint64_t run_ticks = 0;
-    absolute_time_t run_t0 = get_absolute_time();
+    uint64_t run_cycles = 0;
+    uint64_t run_idle_us = 0;
+    const uint64_t run_t0 = time_us_64();
+
+    // When the machine will have earned the cycles it has run. At 1 MHz a cycle
+    // is a microsecond.
+    _Static_assert(MACHINE_CPU_HZ == 1000000, "the pacing below counts a cycle as a microsecond");
+    uint64_t machine_us = run_t0;
 
     while (true) {
-        machine_run(MACHINE_TICKS_PER_BATCH);
-        run_ticks += MACHINE_TICKS_PER_BATCH;
+        uint32_t ran = machine_run(MACHINE_CYCLES_PER_BATCH);
+        run_cycles += ran;
+        machine_us += ran;
+
+        // Hold the 6502 to its clock. The core sleeps while it waits.
+        uint64_t now = time_us_64();
+        if (now < machine_us) {
+            run_idle_us += machine_us - now;
+            absolute_time_t due = from_us_since_boot(machine_us);
+            while (!best_effort_wfe_or_timeout(due)) tight_loop_contents();
+        } else if (now - machine_us > MACHINE_CATCH_UP_US) {
+            machine_us = now;
+        }
 
         if (!basic_reported && machine_basic_ready()) {
             basic_reported = true;
-            int64_t run_us = absolute_time_diff_us(run_t0, get_absolute_time());
-            uint32_t khz = run_us > 0 ? (uint32_t) ((run_ticks * 1000ull) / (uint64_t) run_us) : 0;
+            uint64_t run_us = time_us_64() - run_t0;
+            if (run_us == 0) run_us = 1;
             boot_mark("BASIC ready");
-            printf("boot: %lu ticks in %lldus -> effective %lu kHz\n",
-                   (unsigned long) run_ticks, (long long) run_us, (unsigned long) khz);
+            printf("boot: %llu cycles in %lluus -> effective %llu kHz, core 0 %llu%% busy\n",
+                   (unsigned long long) run_cycles, (unsigned long long) run_us,
+                   (unsigned long long) (run_cycles * 1000u / run_us),
+                   (unsigned long long) (100u - run_idle_us * 100u / run_us));
         }
 
-        // kbd_poll() blocks for its own ~16ms I2C round trip (kbd.c), so
-        // gate it to roughly that cadence rather than every outer-loop
-        // iteration -- otherwise it would serialize with (and dominate)
-        // the CPU tick loop above. A pressed key is handed to the GPIO/VIA
-        // card's matrix keyboard encoder (slot 5); the BIOS picks it up via
-        // its normal CB1 IRQ handler.
-        if (absolute_time_diff_us(last_kbd_poll, get_absolute_time()) >= 16000) {
+        // A pressed key is handed to the GPIO/VIA card's matrix keyboard
+        // encoder (slot 5); the BIOS picks it up via its normal CB1 IRQ
+        // handler. Reading the PicoCalc's keyboard takes about 21 ms, so it is
+        // done a part at a time (kbd_task()) while the 6502 carries on.
+        {
             uint8_t state, code;
-            if (kbd_poll_raw(&state, &code) == 0) {
+            if (kbd_task(&state, &code)) {
                 // Any event at all counts as the machine being in use —
                 // presses, the repeats of a held key, and releases alike.
                 if (state != 0) {
@@ -329,12 +339,12 @@ int main(void) {
                 } else if (key >= 0) {
                     gpio_key_press((uint8_t) key);
                 }
+
+                // The same read tracks the keys standing in for a joystick, so
+                // JOY(1) reads whichever of them are held down right now: the
+                // arrows and Space/Z/X/C (kbd.c's joystick_map).
+                gpio_joystick1_set(kbd_joystick_state());
             }
-            // The same poll tracks the keys standing in for a joystick, so
-            // JOY(1) reads whichever of them are held down right now: the
-            // arrows and Space/Z/X/C (kbd.c's joystick_map).
-            gpio_joystick1_set(kbd_joystick_state());
-            last_kbd_poll = get_absolute_time();
         }
 
         // Blank the panel once it has been left alone long enough. Cheap

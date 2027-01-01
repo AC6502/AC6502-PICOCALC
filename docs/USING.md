@@ -147,7 +147,7 @@ Also under <kbd>F1</kbd>, and remembered between sessions.
 
 | Setting | What it does |
 |---|---|
-| **Clock speed** | Stock, or 200 MHz for a faster machine. Takes effect at the next power-on. |
+| **Clock speed** | The Pico's own clock: stock, or 200 MHz, which is how it comes. The machine runs at 1 MHz at either; 200 MHz leaves it more to spare. Takes effect at the next power-on. |
 | **Expansion RAM** | How many banks of [banked RAM](https://docs.ac6502.org/assembly/banking) are fitted |
 | **Backlight** | Brightness, applied as you turn it |
 | **Sleep after** | Blanks the backlight after an idle spell; any key brings it back |
@@ -179,9 +179,10 @@ screen yet, XModem transfers, and a second window onto the Monitor.
 
 ### Two places it isn't the real thing
 
-The 6502 isn't paced to a fixed clock here; it runs as fast as the board
-manages, which is slower than a real machine and not exactly steady. Anything
-that counts on instruction timing rather than on the clock will notice.
+The 6502 runs at 1 MHz, as on a real machine, but it keeps to that over each
+quarter of a millisecond rather than on every cycle, and it pauses while the SD
+card is read or written. Anything that counts on finer timing than that will
+notice.
 
 The video chip's fifth-sprite and collision flags always read as clear, because
 the picture is drawn on the other processor core from the one running the

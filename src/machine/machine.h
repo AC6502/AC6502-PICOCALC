@@ -4,9 +4,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Ticks per outer-loop batch, mirroring AC6502-DEV main.cpp's loop(), so USB
-// CDC polling stays responsive between batches.
-#define MACHINE_TICKS_PER_BATCH 2048
+// The 6502's clock, as on the real machines. main.c holds it to this.
+#define MACHINE_CPU_HZ 1000000
+
+// Cycles per outer-loop batch. The machine runs each batch as fast as it can and
+// then waits for the time it should have taken, so this is how far the 6502 can
+// be ahead of the real clock: about a quarter of a millisecond.
+#define MACHINE_CYCLES_PER_BATCH 256
 
 // Where a program image lands, and the most of one that fits below the I/O
 // window, matching the desktop emulator's ProgramImage.ts.
@@ -34,15 +38,20 @@ void machine_init(void);
 // they stand in for would.
 void machine_reset(bool cold_start);
 
-// Runs `ticks` emulated clock cycles, servicing IO card ticks and IRQ/NMI
-// lines each cycle.
-void machine_run(uint32_t ticks);
+// Runs at least `cycles` clock cycles, to the end of an instruction, keeping
+// the IO cards and the IRQ line in step. Returns how many it ran, a few more
+// than asked for.
+uint32_t machine_run(uint32_t cycles);
 
 // Bus access from outside the emulated CPU, for the launcher's program
 // loading. Only safe to call while the machine is stopped, i.e. from the
 // outer loop between machine_run() batches.
 uint8_t machine_peek(uint16_t addr);
 void machine_poke(uint16_t addr, uint8_t value);
+
+// The RAM a program image loads into, MACHINE_PROGRAM_MAX_SIZE bytes of it, for
+// reading one straight off the SD card. The same rule about when applies.
+uint8_t *machine_program_memory(void);
 
 // True once BASIC has *finished* initializing its workspace, so the
 // end-of-program pointers written by machine_set_program_end() will survive.

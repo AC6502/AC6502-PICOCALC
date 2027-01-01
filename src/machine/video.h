@@ -28,15 +28,17 @@ void video_reset(void);
 uint8_t video_read(uint16_t addr);
 void video_write(uint16_t addr, uint8_t value);
 
-// Call once per emulated CPU clock tick. Times the ~60Hz vblank interrupt
-// off an assumed CPU clock (see video.c VIDEO_CPU_HZ) since this port does
-// not pace the 6502 tick loop to a real clock rate; refreshes the
-// Core-1-visible VRAM/register snapshot once per emulated frame. Returns 0x80
+// Carries the card on by `cycles` CPU clock cycles. Times the 60Hz vblank
+// interrupt off the CPU clock (see video.c VIDEO_CPU_HZ) and refreshes the
+// Core-1-visible VRAM/register snapshot once per frame. Returns 0x80
 // for as long as the frame-interrupt flag stands (i.e. until the CPU reads
 // the status register), 0x00 otherwise —
 // the interrupt line is held, not pulsed, since the CPU only looks at it
 // between instructions.
-uint8_t video_tick(void);
+uint8_t video_tick(uint32_t cycles);
+
+// Cycles until the frame ends: how long machine_run() can leave the card alone.
+uint32_t video_next_event(void);
 
 // Read-only snapshot of vram[]/registers[8], refreshed once per emulated
 // frame by video_tick() (see above). Core 1's renderer reads these directly

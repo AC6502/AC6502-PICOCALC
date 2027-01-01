@@ -56,9 +56,9 @@
 #define CTRLB_BME 0x20 // NVRAM burst mode (address auto-increment)
 #define CTRLB_TE  0x80 // transfer enable (see the freeze/thaw notes below)
 
-// How often the hardware clock is re-read, in emulated CPU ticks. The card
+// How often the hardware clock is re-read, in emulated CPU cycles. The card
 // only ever reports whole seconds, so this just has to be comfortably finer
-// than one second at any plausible emulated clock rate; ~1ms at 1MHz.
+// than one second; ~1ms at 1MHz.
 #define RTC_TICKS_PER_REFRESH 1024
 
 // User-facing registers: what the CPU reads. While transfer-enable (TE) is
@@ -80,7 +80,7 @@ static uint8_t ram_address;
 
 static bool user_write_pending; // user registers written while frozen
 static bool last_te;
-static uint16_t refresh_counter;
+static uint32_t refresh_counter;
 
 static uint8_t bin_to_bcd(uint8_t bin) {
     return (uint8_t) (((bin / 10) << 4) | (bin % 10));
@@ -388,16 +388,13 @@ void rtc_card_write(uint16_t addr, uint8_t value) {
     }
 }
 
-// Deliberately left in flash, unlike the other cards' tick()s (performance
-// pass, 2026-08-06 — see machine.c's bus_read()/bus_write()): -O3 pulls
-// refresh_from_clock() far enough into this function's inlining decision
-// that marking it RAM-resident cost ~700 bytes of scarce RP2040 SRAM for a
-// path that's cold 1023 ticks out of 1024 (RTC_TICKS_PER_REFRESH) -- a bad
-// trade next to bus_read()/bus_write()/machine_run(), which are hot on
-// every single tick.
-uint8_t rtc_card_tick(void) {
-    if (++refresh_counter < RTC_TICKS_PER_REFRESH) return 0x00;
-    refresh_counter = 0;
+// Left in flash, unlike the other cards' tick()s: -O3 pulls
+// refresh_from_clock() into it, which would cost ~700 bytes of scarce RP2040
+// SRAM, and the part that runs each time is only the count.
+uint8_t rtc_card_tick(uint32_t cycles) {
+    refresh_counter += cycles;
+    if (refresh_counter < RTC_TICKS_PER_REFRESH) return 0x00;
+    refresh_counter %= RTC_TICKS_PER_REFRESH;
 
     refresh_from_clock();
     return 0x00;

@@ -91,20 +91,29 @@ void sound_write(uint16_t addr, uint8_t value) {
     publish();
 }
 
-// RAM-resident (performance pass, 2026-08-06 — see machine.c's bus_read()/
-// bus_write() for the measurement and full reasoning): called from
-// machine_run() on every emulated cycle, same as the other cards' tick()s.
-uint8_t __not_in_flash_func(sound_tick)(void) {
+// Left in flash, unlike most of the cards' tick()s: the RP2040 has no SRAM to
+// spare for it, and it is called once in some tens of CPU cycles.
+uint8_t sound_tick(uint32_t cycles) {
     // Advance voice 3's phase accumulator for the OSC3 readback above.
     uint16_t freq = (uint16_t) (((uint16_t) registers[SID_V3_FREQ_HI] << 8) | registers[SID_V3_FREQ_LO]);
-    uint32_t prev = v3_accumulator;
-    v3_accumulator = (v3_accumulator + freq) & 0xFFFFFF;
 
-    // Clock the noise LFSR on each 0->1 transition of accumulator bit 19.
-    if (!(prev & 0x080000) && (v3_accumulator & 0x080000)) {
-        uint32_t bit0 = v3_noise_shift & 1;
-        uint32_t bit1 = (v3_noise_shift >> 2) & 1;
-        v3_noise_shift = (v3_noise_shift >> 1) | ((bit0 ^ bit1) << 22);
+    while (cycles) {
+        // No more at a time than the sum below has room for.
+        uint32_t step = cycles < 4096 ? cycles : 4096;
+        cycles -= step;
+
+        // Clock the noise LFSR on each 0->1 transition of accumulator bit 19,
+        // which comes every 2^20 counts, half way along. One cycle adds less
+        // than half of that, so none is passed over unseen.
+        uint32_t from = v3_accumulator + 0x080000;
+        uint32_t to = from + step * freq;
+        for (uint32_t edges = (to >> 20) - (from >> 20); edges; edges--) {
+            uint32_t bit0 = v3_noise_shift & 1;
+            uint32_t bit1 = (v3_noise_shift >> 2) & 1;
+            v3_noise_shift = (v3_noise_shift >> 1) | ((bit0 ^ bit1) << 22);
+        }
+
+        v3_accumulator = (to - 0x080000) & 0xFFFFFF;
     }
 
     return 0x00;

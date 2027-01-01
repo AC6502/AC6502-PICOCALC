@@ -53,9 +53,8 @@ static bool kb_data_ready;
 static uint8_t joy1_buttons;
 static uint8_t joy2_buttons;
 
-// RAM-resident along with gpio_tick() below: called from machine_run() on
-// every emulated cycle (performance pass, 2026-08-06 — see machine.c's
-// bus_read()/bus_write() for the measurement and full reasoning).
+// RAM-resident along with gpio_tick() below, which machine.c's sync_cards()
+// calls throughout a run (see bus_read() there for the reasoning).
 static void __not_in_flash_func(update_irq)(void) {
     if (ifr & ier & 0x7F) {
         ifr |= IRQ_IRQ;
@@ -251,24 +250,40 @@ void gpio_write(uint16_t addr, uint8_t value) {
     }
 }
 
-uint8_t __not_in_flash_func(gpio_tick)(void) {
+// Runs one timer for `cycles` cycles: the count it is left at, and in
+// *expiries how many times it reached zero on the way. With `reload` it starts
+// again from the latch each time; without, it stops at zero.
+static __attribute__((noinline)) uint16_t __not_in_flash_func(run_timer)(uint16_t count, uint32_t cycles, uint16_t reload, uint32_t *expiries) {
+    *expiries = 0;
+    while (count > 0) {
+        if (cycles < count) return (uint16_t) (count - cycles);
+        cycles -= count;
+        (*expiries)++;
+        count = reload;
+    }
+    return 0;
+}
+
+uint8_t __not_in_flash_func(gpio_tick)(uint32_t cycles) {
+    uint32_t expiries;
+
     if (t1_running && t1c > 0) {
-        t1c--;
-        if (t1c == 0) {
+        bool free_run = (acr & 0x40) != 0;
+        t1c = run_timer(t1c, cycles, free_run ? t1l : 0, &expiries);
+        if (expiries) {
             ifr |= IRQ_T1;
-            if (acr & 0x40) t1c = t1l; // free-run: reload from latch
-            else t1_running = false;   // one-shot: stop until rewritten
+            if (!free_run) t1_running = false; // one-shot: stop until rewritten
             // ACR bit 7 puts T1 on PB7: a square wave in free-run mode, a
             // single edge at the end of a one-shot.
-            if (acr & 0x80) orb ^= 0x80;
+            if ((acr & 0x80) && (expiries & 1)) orb ^= 0x80;
         }
     }
 
     // T2 is one-shot only in this mode; it stops at zero and stays there until
     // the high byte is written again.
     if (t2_running && t2c > 0) {
-        t2c--;
-        if (t2c == 0) {
+        t2c = run_timer(t2c, cycles, 0, &expiries);
+        if (expiries) {
             ifr |= IRQ_T2;
             t2_running = false;
         }
@@ -280,6 +295,13 @@ uint8_t __not_in_flash_func(gpio_tick)(void) {
 
     update_irq();
     return (ifr & ier & 0x7F) ? IRQ_IRQ : 0x00;
+}
+
+uint32_t __not_in_flash_func(gpio_next_event)(void) {
+    uint32_t next = UINT32_MAX;
+    if (t1_running && t1c > 0) next = t1c;
+    if (t2_running && t2c > 0 && t2c < next) next = t2c;
+    return next;
 }
 
 void gpio_key_press(uint8_t ascii) {

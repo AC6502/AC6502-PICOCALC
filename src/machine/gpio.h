@@ -36,10 +36,15 @@ void gpio_reset(void);
 uint8_t gpio_read(uint16_t addr);
 void gpio_write(uint16_t addr, uint8_t value);
 
-// Call once per emulated CPU clock tick (mirrors serial_tick()/video_tick()).
+// Carries the card on by `cycles` CPU clock cycles, with the same result as that
+// many calls of one cycle each (mirrors serial_tick()/video_tick()).
 // Advances VIA Timers 1 and 2 and returns 0x80 when an enabled interrupt (a
 // timer or the keyboard's CB1 data-ready) is pending, 0x00 otherwise.
-uint8_t gpio_tick(void);
+uint8_t gpio_tick(uint32_t cycles);
+
+// Cycles until a running timer next reaches zero, or UINT32_MAX with neither
+// running: how long machine_run() can leave the card alone.
+uint32_t gpio_next_event(void);
 
 // Feeds one decoded keystroke (already Ctrl-remapped ASCII, from
 // kbd_poll()) into the emulated matrix keyboard encoder on Port B. Only the

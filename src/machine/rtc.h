@@ -11,10 +11,8 @@
 // Where the Teensy card counts CPU cycles to advance its own copy of the time,
 // this one keeps the Pico's always-on timer (the RP2040 RTC / RP2350 powman
 // timer, via pico_aon_timer) as the single source of truth and just presents it
-// in the DS1511Y's BCD registers. That way the clock stays right no matter how
-// fast or slowly the emulated 6502 is actually being ticked -- which matters
-// here, since nothing paces the tick loop to a real clock rate (it runs as fast
-// as it can: ~228 kHz at a 200 MHz clk_sys, measured on 2026-08-06).
+// in the DS1511Y's BCD registers. That way the clock stays right through
+// whatever holds the emulated 6502 up: the SD card, a flash write, the launcher.
 //
 // (The rtc_card_ prefix, rather than the rtc_ the other cards' naming would
 // suggest, keeps these clear of the SDK's own rtc_init() and friends in
@@ -37,13 +35,13 @@ void rtc_card_reset(void);
 uint8_t rtc_card_read(uint16_t addr);
 void rtc_card_write(uint16_t addr, uint8_t value);
 
-// Call once per emulated CPU clock tick (mirrors serial_tick()/video_tick()).
+// Carries the card on by `cycles` CPU clock cycles (mirrors serial_tick()/video_tick()).
 // Re-reads the hardware clock every RTC_TICKS_PER_REFRESH ticks and, while
 // transfer-enable is set, republishes it in the user-facing registers.
 // Always returns 0x00: on real hardware the card's interrupt reaches the CPU
 // as an NMI through the AB Controller's SQW input, which this port does not
 // wire up (nor does the Teensy firmware), so alarm and watchdog events set
 // their Control A flags but pull no line.
-uint8_t rtc_card_tick(void);
+uint8_t rtc_card_tick(uint32_t cycles);
 
 #endif

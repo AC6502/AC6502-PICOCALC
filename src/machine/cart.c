@@ -316,8 +316,8 @@ uint8_t __not_in_flash_func(cart_read)(uint16_t addr) {
 // a 0 bit to come back as a 1 without an erase is a bug on hardware, and
 // reproducing it here is how that bug shows up before the chip is real.
 //
-// Program and erase complete instantly. The emulated CPU on this port is not
-// paced to a fixed clock (docs/PORT.md, *Hardware Emulation*), so there is no cycle
+// Program and erase complete instantly. This port doesn't model how
+// long the chip takes (docs/PORT.md, *Flash carts*), so there is no cycle
 // count to hang a 20 microsecond busy window on; both standard polling loops
 // still terminate, because a read after the write already returns data. The
 // consequence is in docs/PORT.md's list of knowing differences: a

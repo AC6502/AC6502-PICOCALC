@@ -92,9 +92,13 @@ static const uint32_t baud_table[16] = {
     1200, 1800, 2400, 3600, 4800, 7200, 9600, 19200,
 };
 
+// How often, in CPU cycles, the two links are looked at for a received byte.
+// At 19200 baud a byte takes 520.
+#define SERIAL_RX_POLL_CYCLES 64
+
 static uint8_t tx, rx, cmd, ctrl, status;
 static bool tx_pending;
-static uint8_t rx_poll_counter;
+static uint32_t rx_poll_counter; // CPU cycles since the links were last looked at
 
 static uint8_t tx_queue[SERIAL_TX_QUEUE];
 static uint16_t tx_head, tx_tail; // tx_head == tx_tail means empty
@@ -149,10 +153,9 @@ static inline bool receiver_enabled(void) {
 }
 
 // Pushes each queued byte into the UART's own FIFO as it makes room, which
-// is what paces the line. RAM-resident along with serial_tick() below:
-// called from machine_run() on every emulated cycle (performance pass,
-// 2026-08-06 — see machine.c's bus_read()/bus_write() for the measurement and
-// full reasoning).
+// is what paces the line. RAM-resident along with serial_tick() below, which
+// machine.c's sync_cards() calls throughout a run (see bus_read() there for the
+// reasoning).
 static void __not_in_flash_func(drain_tx_queue)(void) {
     while (tx_head != tx_tail && uart_is_writable(SERIAL_UART)) {
         uart_get_hw(SERIAL_UART)->dr = tx_queue[tx_tail];
@@ -277,9 +280,33 @@ void serial_write(uint16_t addr, uint8_t value) {
     }
 }
 
-uint8_t __not_in_flash_func(serial_tick)(void) {
+static void __not_in_flash_func(transmit_waiting)(void) {
+    drain_tx_queue();
+
+    // The waiting byte goes out once the transmitter is on and the queue has
+    // room for it, and TDRE comes back with it. With the transmitter off, or
+    // the queue full at 19200 baud, the byte stays in the transmit register
+    // and TDRE stays clear — which is what makes the machine wait.
+    if (tx_pending && transmitter_enabled() && !queue_full()) {
+        tx_queue[tx_head] = tx;
+        tx_head = queue_next(tx_head);
+        putchar_raw((int) tx); // USB CDC, unpaced
+
+        status |= SC_STATUS_TDRE;
+        tx_pending = false;
+
+        // Transmit interrupt: TIC (bits 3-2) = 01, which is the only one of
+        // the four that enables it. IRD is the *receiver* interrupt's bit and
+        // has no say here.
+        if ((cmd & SC_CMD_TIC) == SC_CMD_TIC0) {
+            status |= SC_STATUS_IRQ;
+        }
+    }
+}
+
+uint8_t __not_in_flash_func(serial_tick)(uint32_t cycles) {
     // Rate-limit RX polling so a byte-at-a-time USB CDC read isn't attempted
-    // every single CPU tick (see AC6502-DEV SerialCard::tick).
+    // every few CPU cycles (see AC6502-DEV SerialCard::tick).
     //
     // Nothing is pulled off either link while the receive register is still
     // full: the byte stays where it is — in the UART's FIFO, or in the USB
@@ -297,8 +324,12 @@ uint8_t __not_in_flash_func(serial_tick)(void) {
     // machine programs the command register. That is the one place this card
     // is kinder than the chip, and the window is only the few hundred cycles
     // between reset and the BIOS's InitSC.
-    if (++rx_poll_counter >= 64) {
-        rx_poll_counter = 0;
+    rx_poll_counter += cycles;
+    if (rx_poll_counter >= SERIAL_RX_POLL_CYCLES) {
+        // A byte the machine has just written goes ahead of an echo of one that
+        // arrives later in the same instruction.
+        if (rx_poll_counter - cycles + 1 < SERIAL_RX_POLL_CYCLES) transmit_waiting();
+        rx_poll_counter %= SERIAL_RX_POLL_CYCLES;
 
         if (receiver_enabled()) {
             if (uart_get_hw(SERIAL_UART)->rsr & UART_UARTRSR_OE_BITS) {
@@ -339,29 +370,13 @@ uint8_t __not_in_flash_func(serial_tick)(void) {
         }
     }
 
-    drain_tx_queue();
-
-    // The waiting byte goes out once the transmitter is on and the queue has
-    // room for it, and TDRE comes back with it. With the transmitter off, or
-    // the queue full at 19200 baud, the byte stays in the transmit register
-    // and TDRE stays clear — which is what makes the machine wait.
-    if (tx_pending && transmitter_enabled() && !queue_full()) {
-        tx_queue[tx_head] = tx;
-        tx_head = queue_next(tx_head);
-        putchar_raw((int) tx); // USB CDC, unpaced
-
-        status |= SC_STATUS_TDRE;
-        tx_pending = false;
-
-        // Transmit interrupt: TIC (bits 3-2) = 01, which is the only one of
-        // the four that enables it. IRD is the *receiver* interrupt's bit and
-        // has no say here.
-        if ((cmd & SC_CMD_TIC) == SC_CMD_TIC0) {
-            status |= SC_STATUS_IRQ;
-        }
-    }
+    transmit_waiting();
 
     // With DTR clear "all interrupts are disabled": the IRQB pin is not
     // driven, whatever the status register happens to be holding.
     return (cmd & SC_CMD_DTR) ? status : (uint8_t) (status & ~SC_STATUS_IRQ);
+}
+
+uint32_t __not_in_flash_func(serial_next_event)(void) {
+    return SERIAL_RX_POLL_CYCLES - rx_poll_counter;
 }
