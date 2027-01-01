@@ -176,6 +176,9 @@ it. The save itself does not go anywhere — it is in flash, and the cartridge
 still reads it — but writing a sidecar is something to do in the session that
 made the save.
 
+Tried on a PicoCalc with a Pico 2, 2027-01-01: a 512 KB cartridge shows a picture from each of its first eight banks,
+and a save is there after a reset, after a power-off, and from its `.sav` when the cartridge is loaded again.
+
 **The knowing difference:** program and erase complete instantly here. The
 emulated CPU is not paced to a fixed clock, so there is no cycle count to hang a
 busy window on. Both standard polling loops still terminate, so ordinary save
