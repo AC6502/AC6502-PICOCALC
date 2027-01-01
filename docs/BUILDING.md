@@ -39,7 +39,7 @@ The board name is passed straight through as `PICO_BOARD`. Output lands in:
 
 ## The compiler that built the release
 
-Both `.uf2` files of v1.3.0 were built with Arm GNU Toolchain 16.2.Rel1 and the Pico SDK 2.1.1. Built from the v1.3.0
+Both `.uf2` files of v1.3.1 were built with Arm GNU Toolchain 16.2.Rel1 and the Pico SDK 2.1.1. Built from the v1.3.1
 sources with those versions, they come out the same, byte for byte, when the build is given the same date and time. A
 different toolchain gives different code. After a change to the code, test a new build on a PicoCalc, and name its
 compiler here when it is released.
@@ -47,13 +47,13 @@ compiler here when it is released.
 To check it, build the release in a new clone, because a build folder keeps the compiler it was first configured with:
 
 ```sh
-git clone --branch v1.3.0 https://github.com/AC6502/AC6502-PICOCALC.git picocalc-check
+git clone --branch v1.3.1 https://github.com/AC6502/AC6502-PICOCALC.git picocalc-check
 cd picocalc-check
 git clone --branch 2.1.1 --recurse-submodules https://github.com/raspberrypi/pico-sdk.git pico-sdk
-SOURCE_DATE_EPOCH=1798823339 ./build.sh      # built 2027-01-01 11:08:59
+SOURCE_DATE_EPOCH=1798823557 ./build.sh      # built 2027-01-01 11:12:37
 shasum -a 256 build/*.uf2
-# 6d96b7a5d26711b043365554382a02ac3544e722a5dce4df63a943d30be5ce28  build/6502-picocalc-pico.uf2
-# 9ae33b366db8b6339ad95158de84f5d9c671e371a64271b1873cb2271712f234  build/6502-picocalc-pico2.uf2
+# f6f8f3138534eb8b574d4decfb2359bfee0fe2738ecd0f7258b5c8ae376d3cf2  build/6502-picocalc-pico.uf2
+# 032c3f063279d5678648c2d022cd57641f01b0f24e761b7e80be280a83fb0d20  build/6502-picocalc-pico2.uf2
 ```
 
 v1.1.1 was built with 15.3.Rel1: its own copy of this page says how to check it.
