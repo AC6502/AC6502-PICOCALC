@@ -353,7 +353,7 @@ void rtc_card_write(uint16_t addr, uint8_t value) {
             mark_user_write();
             break;
         case REG_YEAR:    user_year = value; mark_user_write(); break;
-        case REG_CENTURY: user_century = value; mark_user_write(); break;
+        case REG_CENTURY: user_century = value & 0x3F; mark_user_write(); break; // bits 7 and 6 read back 0
         case REG_ALARM_SEC: alarm_sec = value; break;
         case REG_ALARM_MIN: alarm_min = value; break;
         case REG_ALARM_HR:  alarm_hour = value; break;

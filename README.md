@@ -16,7 +16,7 @@ probes its I/O slots, shows the splash, and drops into BASIC.
 
 The machine it runs is the same one the desktop emulator runs: a 65C02 with a
 TMS9918A video chip, a SID, a 6522 VIA, a 6551 ACIA, a DS1511Y clock and a
-CompactFlash card, with BIOS 1.6 built in. Core 0 of the Pico is the 6502 and
+CompactFlash card, with BIOS 1.9 built in. Core 0 of the Pico is the 6502 and
 its I/O cards; Core 1 draws the video to the LCD and makes the SID's sound. It
 runs on a Pico 1 (RP2040) or a Pico 2 (RP2350).
 
@@ -58,7 +58,7 @@ covers the rest: the SD card, typing on it, the **F1** launcher, the settings an
   source.
 - **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md):** changing the firmware: the models it shares with other
   repositories, the files made by tools, and the checks.
-- **[test/cart/](test/cart/README.md)** and **[test/storage/](test/storage/README.md):** the tests of the cartridge
+- **[test/machine/](test/machine/README.md)**, **[test/cart/](test/cart/README.md)** and **[test/storage/](test/storage/README.md):** the tests of the whole machine with its BIOS, the cartridge
   mapper and the CompactFlash card, run on a desktop.
 
 AC6502 is a family of five 65C02 computers: see [ac6502.org](https://ac6502.org).

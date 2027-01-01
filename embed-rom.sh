@@ -2,13 +2,13 @@
 # Regenerates src/rom/bios_rom.c from an AC6502-BIOS BIOS.bin.
 #
 # Usage: ./embed-rom.sh [options]
-#   ./embed-rom.sh                          # re-embed the v1.6 tag
-#   ./embed-rom.sh --tag v1.6               # the same, said out loud
-#   ./embed-rom.sh --rom /path/BIOS.bin --version v1.6
+#   ./embed-rom.sh                          # re-embed the v1.9 tag
+#   ./embed-rom.sh --tag v1.9               # the same, said out loud
+#   ./embed-rom.sh --rom /path/BIOS.bin --version v1.9
 #   ./embed-rom.sh --check                  # regenerate and fail on any difference
 #
 # Options:
-#   --tag <tag>        AC6502-BIOS tag to read BIOS.bin from (default: v1.6)
+#   --tag <tag>        AC6502-BIOS tag to read BIOS.bin from (default: v1.9)
 #   --bios-repo <dir>  where AC6502-BIOS is checked out (default: $BIOS_REPO, or
 #                      ../AC6502-BIOS beside this repo)
 #   --rom <file>       use this image instead of a tag; needs --version
@@ -18,7 +18,7 @@
 #
 # The image is the tag's committed BIOS.bin, which is what `make build` in
 # AC6502-BIOS produces; no assembler is needed here. The PicoCalc is a TMS9918A
-# machine and stays on the 1.x line, so the tag is normally v1.6.
+# machine and stays on the 1.x line, so the tag is normally v1.9.
 #
 # Two things in this repo depend on where code sits in the image, and the
 # script checks both against what is already embedded: the character set at
@@ -32,7 +32,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTPUT="$SCRIPT_DIR/src/rom/bios_rom.c"
 
-TAG="v1.6"
+TAG="v1.9"
 BIOS_REPO="${BIOS_REPO:-$SCRIPT_DIR/../AC6502-BIOS}"
 ROM=""
 VERSION=""

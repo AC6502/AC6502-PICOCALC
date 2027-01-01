@@ -350,7 +350,7 @@ static const char *folder_title(folder_t which) {
     }
 }
 
-// "BUILT-IN BIOS v1.6", or just "BUILT-IN BIOS" for an image whose banner this
+// "BUILT-IN BIOS v1.9", or just "BUILT-IN BIOS" for an image whose banner this
 // port cannot read a version out of.
 static void builtin_rom_label(char *out, size_t len) {
     const char *version = media_builtin_rom_version();
@@ -714,6 +714,10 @@ typedef enum {
 } item_t;
 
 void launcher_run(void) {
+    // A save the cartridge has just made goes to flash now: the main loop's
+    // tasks don't run while the launcher is open, and the power may be next.
+    cart_flush();
+
     // Core 1 draws the machine's screen with the same lcd_* calls; the panel
     // has to belong to one of us at a time.
     video_render_suspend();

@@ -92,7 +92,8 @@ void cart_write(uint16_t addr, uint8_t data);
 // means parking Core 1 and erasing 4 KB — tens of milliseconds, in the middle
 // of a bus cycle, with the renderer stopped. So the emulated chip's dirty
 // sector is held in RAM and the flash is only touched when the cartridge moves
-// to a different sector, when the machine is reset, or when the slot changes.
+// to a different sector, when it has written nothing for a while (cart_task),
+// when the machine is reset, or when the slot changes.
 // A save routine writes one sector, so in practice flash is written once per
 // save.
 //
@@ -100,6 +101,13 @@ void cart_write(uint16_t addr, uint8_t data);
 // in the slot, calls this first — machine/media.c does, on every path that
 // loads or ejects.
 bool cart_flush(void);
+
+// Put the held sector back once the cartridge has written nothing for
+// CART_SETTLE_MS, so that a save survives the power being switched off with no
+// reset first. Call once per outer-loop iteration, as nvram_task() is: it parks
+// Core 1 for the tens of milliseconds a flash write takes.
+#define CART_SETTLE_MS 1000
+void cart_task(void);
 
 // Which 4 KB sectors of the image differ from the .crt the cartridge was
 // loaded from — the ones a .sav is made of. `sector` counts from the start of

@@ -129,7 +129,7 @@ static bool queue_full(void) {
 // stays clear and firmware that writes a byte and then polls TDRE — which is
 // every BIOS here — waits. That is the point: it is what the chip does.
 //
-// Modeling it is only safe because the embedded ROM is the reissued BIOS v1.6
+// Modeling it is only safe because the embedded ROM is BIOS v1.6's reissue or later
 // (see src/rom/bios_rom.c), whose SerialChrout calls ScRtsLow to put TIC back
 // to 10 before every byte it sends, and whose XModem command value is $0B —
 // DTR on, TIC 10 — so the transmitter is never off while it is transmitting.

@@ -6,6 +6,7 @@
 #include <strings.h> // strncasecmp
 
 #include "pico.h" // __not_in_flash_func
+#include "pico/time.h"
 
 #include "media.h"
 
@@ -58,6 +59,7 @@ static uint8_t device_id;
 #define CACHE_NONE 0x80000000u
 static uint32_t cache_at = CACHE_NONE;
 static bool cache_dirty;
+static uint64_t last_write_us; // when the cartridge last programmed or erased
 
 // Which 4 KB sectors the cartridge has written to itself since it was loaded:
 // one bit each, 256 of them at 1 MB. This is the difference between the .crt on
@@ -118,6 +120,12 @@ bool cart_name_agrees(const char *name, uint32_t size) {
 }
 
 void cart_init(const uint8_t *image, uint32_t size) {
+    // First, before anything is pointed elsewhere. This runs on every machine
+    // reset, and the held sector may be a save made a moment ago; up to v1.1.1
+    // it was dropped here. A new image in the slot finds nothing held, because
+    // media.c flushes before it overwrites the region.
+    cart_flush();
+
     cart_image = image;
     cart_image_size = size;
     banked = image != NULL && cart_size_banked(size);
@@ -143,16 +151,10 @@ void cart_init(const uint8_t *image, uint32_t size) {
         device_id = 0;
     }
 
-    // Nothing of a previous image is still held — media.c flushed the old
-    // cart's sector before overwriting the region.
-    //
     // The dirty record is deliberately **not** cleared here. This runs on every
     // machine reset, and a reset does not discard what a cartridge has written
     // to itself. media.c clears it when it actually puts a new image in the
     // slot, which is the only thing that makes the record meaningless.
-    cache_at = CACHE_NONE;
-    cache_dirty = false;
-
     cart_reset();
 }
 
@@ -181,6 +183,16 @@ bool cart_flush(void) {
     // would have the read path serving whatever media.c put there next.
     cache_at = CACHE_NONE;
     return ok;
+}
+
+void cart_task(void) {
+    if (!cache_dirty || time_us_64() - last_write_us < CART_SETTLE_MS * 1000u) return;
+
+    if (media_cart_write_sector(cache_at / CART_SECTOR_SIZE)) {
+        cache_dirty = false; // still held, and the same as the flash now
+    } else {
+        last_write_us = time_us_64(); // Core 1 couldn't be parked: again later
+    }
 }
 
 void cart_mark_sector_dirty(uint32_t sector) {
@@ -318,6 +330,7 @@ static void program(uint8_t chip, uint32_t at, uint8_t value) {
     cache_take(abs);
     media_stage()[abs - cache_at] &= value;
     cache_dirty = true;
+    last_write_us = time_us_64();
     mark_dirty(abs / CART_SECTOR_SIZE);
 }
 
@@ -327,6 +340,7 @@ static void erase_sector(uint8_t chip, uint32_t at) {
     cache_take(abs);
     memset(media_stage(), 0xFF, CART_SECTOR_SIZE);
     cache_dirty = true;
+    last_write_us = time_us_64();
     mark_dirty(abs / CART_SECTOR_SIZE);
 }
 

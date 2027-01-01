@@ -22,11 +22,14 @@
 static uint8_t flash[CART_SIZE_1M];
 static uint8_t stage[CART_SECTOR_SIZE];
 static int sector_writes;
+static bool flash_busy;      // the next writes fail, as when Core 1 can't be parked
+static uint64_t now_us;
+uint64_t time_us_64(void) { return now_us; }
 
 uint8_t *media_stage(void) { return stage; }
 
 bool media_cart_write_sector(uint32_t sector) {
-    if ((sector + 1) * CART_SECTOR_SIZE > sizeof(flash)) return false;
+    if (flash_busy || (sector + 1) * CART_SECTOR_SIZE > sizeof(flash)) return false;
     memcpy(&flash[sector * CART_SECTOR_SIZE], stage, CART_SECTOR_SIZE);
     sector_writes++;
     return true;
@@ -226,6 +229,43 @@ int main(void) {
     cart_write(0xE000, 0x03);
     check_byte(cart_read(0xC800), 0x00, "the programmed byte, now from flash");
     check_byte(cart_read(0xC810), 0x03, "and its sector is not the staging buffer");
+
+    // A save survives the reset button. The machine's reset points the mapper at
+    // the slot again (cart_init), so that has to put the held sector back too.
+    program_byte(0x05, 0xC020, 0x00);
+    cart_init(flash, size);
+    check_byte(flash[5 * CART_BANK_SIZE + 0x20], 0x00, "a reset puts the held sector in flash");
+    cart_write(0xE000, 0x05);
+    check_byte(cart_read(0xC020), 0x00, "and the save reads back after it");
+
+    // And a power-off, with no reset: once the cartridge has written nothing for
+    // a while, the held sector goes to flash by itself.
+    program_byte(0x05, 0xC021, 0x00);
+    sector_writes = 0;
+    cart_task();
+    check(sector_writes == 0, "not in the middle of a save");
+    now_us += (uint64_t) CART_SETTLE_MS * 900;
+    program_byte(0x05, 0xC022, 0x00);   // still saving: the wait starts again
+    now_us += (uint64_t) CART_SETTLE_MS * 900;
+    cart_task();
+    check(sector_writes == 0, "nor while bytes are still coming");
+    now_us += (uint64_t) CART_SETTLE_MS * 200;
+    flash_busy = true;
+    cart_task();
+    flash_busy = false;
+    check_byte(flash[5 * CART_BANK_SIZE + 0x21], 0x05, "a write that failed wrote nothing");
+    cart_task();
+    check(sector_writes == 0, "and isn't tried again at once");
+    now_us += (uint64_t) CART_SETTLE_MS * 1100;
+    cart_task();
+    check(sector_writes == 1, "then the save goes to flash");
+    check_byte(flash[5 * CART_BANK_SIZE + 0x21], 0x00, "its first byte");
+    check_byte(flash[5 * CART_BANK_SIZE + 0x22], 0x00, "and its last");
+    now_us += (uint64_t) CART_SETTLE_MS * 5000;
+    cart_task();
+    check(sector_writes == 1, "once");
+    cart_write(0xE000, 0x05);
+    check_byte(cart_read(0xC021), 0x00, "and it still reads back");
 
     // Sector erase: 4 KB to $FF on a 4 KB boundary.
     erase_sector(0x0E, 0xC010);

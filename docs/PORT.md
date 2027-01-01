@@ -15,7 +15,7 @@ synthesizes the SID.
 |---|---|
 | **CPU** | W65C02S via [vrEmu6502](https://github.com/visrealm/vrEmu6502), full opcode set, IRQ / NMI |
 | **RAM** | 32 KB system RAM + banked expansion (see [Pico 1 vs Pico 2](#pico-1-vs-pico-2)) |
-| **ROM** | 32 KB BIOS **v1.6** in flash, replaceable from the SD card (see [The ROM socket](#the-rom-socket)) |
+| **ROM** | 32 KB BIOS **v1.9** in flash, replaceable from the SD card (see [The ROM socket](#the-rom-socket)) |
 | **Cartridge** | 16 KB flat, or 128 KB – 1 MB banked (Flash Cart), held in flash (see [Flash carts](#flash-carts)) |
 | **Video** | TMS9918A VDP, 16 KB VRAM — rendered to the PicoCalc's 320×320 LCD |
 | **Audio** | MOS 6581 SID — synthesized to the PWM speaker pins |
@@ -67,25 +67,26 @@ firmware can hang on: DSR and DCD are active low and both read 0; clearing DTR
 a TIC of `00` (command bits 3-2) raises RTS *and* stops the transmitter, so a
 byte written then sits in the transmit register with TDRE clear until RTS comes
 back down. That last one was proved on the bench against a real R6551, and the
-embedded BIOS v1.6 below is the reissue that copes with it. Receiver echo mode
+embedded BIOS below copes with it, as every one since the v1.6 reissue does. Receiver echo mode
 (command bit 4) sends each byte back out of both links, as it does for any byte
 the machine sends. Before v1.0.5 the echo went to the USB console only.
 
-The embedded ROM is BIOS **v1.6**. The PicoCalc is a TMS9918A machine and stays
-on the 1.x line; the later 1.x releases, 1.7 to 1.9, aren't embedded yet, and
-any of them can be loaded from the SD card instead (see [The ROM socket](#the-rom-socket)).
-1.6 adds the Kernal's NVRAM save slots: 16 slots of 14 bytes, each with an owner ID
+The embedded ROM is BIOS **v1.9**, the newest of the 1.x line. The PicoCalc is a
+TMS9918A machine and stays on that line; any other 1.x BIOS can be loaded from the
+SD card instead (see [The ROM socket](#the-rom-socket)). Up to v1.1.1 of this
+firmware it was v1.6. Every routine address is the same in both.
+The Kernal has NVRAM save slots: 16 slots of 14 bytes, each with an owner ID
 and a checksum. The NVRAM here is flash-backed, so saves survive a power cycle
 like the battery-backed part. A change is committed about two seconds after
 the last write, so a save needs that long before power is cut.
 
-The image is the `v1.6` tag's `BIOS.bin` (SHA-256
-`4b4154af…e210d8c56`), which was reissued to fix the serial flow control
-against a real R6551. Only the Kernal's serial code moves, so nothing this port
-reads by address changes. Re-embed it with:
+The image is the `v1.9` tag's `BIOS.bin` (SHA-256 `0c33cdbf…dacc4195`). Nothing
+this port reads by address moved between 1.6 and 1.9, and
+[`test/machine/`](../test/machine/README.md) boots the embedded image on a desktop
+to check it. Re-embed it with:
 
 ```
-./embed-rom.sh                # re-read the v1.6 tag from a sibling AC6502-BIOS
+./embed-rom.sh                # re-read the v1.9 tag from a sibling AC6502-BIOS
 ./embed-rom.sh --check        # fail if the embedded bytes are not that tag's
 ```
 
@@ -104,7 +105,7 @@ built-in BIOS will come up still running the old ROM.
 Two things guard against it:
 
 - The launcher's header names the built-in BIOS **with its version** —
-  `ROM:  BUILT-IN BIOS v1.6` — so what is actually running is readable at a
+  `ROM:  BUILT-IN BIOS v1.9` — so what is actually running is readable at a
   glance, and so is the name of a loaded ROM when one is in the socket.
 - The firmware remembers which built-in BIOS a ROM was loaded over. If a later
   firmware ships a different one, the machine says so on screen at boot: it
@@ -118,7 +119,7 @@ Two things guard against it:
 Upgrading from **v1.0.3 or earlier** clears the ROM socket once, on first boot:
 those builds recorded no BIOS to compare against, so every machine that had ever
 loaded a ROM was silently running it. Such a machine comes up on the built-in
-BIOS v1.6, which is what flashing a firmware release is meant to mean. The image
+BIOS, which is what flashing a firmware release is meant to mean. The image
 is still in flash and the file is still on the SD card — **Load ROM** puts it
 back. **A loaded cartridge is not affected**, and neither are settings, NVRAM or
 `CF.IMG`.
@@ -126,7 +127,7 @@ back. **A loaded cartridge is not affected**, and neither are settings, NVRAM or
 The serial console names the ROM at boot too:
 
 ```
-ROM: built-in BIOS v1.6
+ROM: built-in BIOS v1.9
 ```
 
 ### Flash carts
@@ -155,9 +156,12 @@ A banked cart is one or two SST39SF0x0 flash chips behind an 8-bit register:
 
 The image lives in the Pico's own flash, in a megabyte reserved for it, and is
 read straight through XIP — the same cost the BIOS ROM pays. **That flash is the
-cartridge's chip in this metaphor**, so a save a game writes is already
-non-volatile: it survives a power cycle with no machinery at all, and the `.crt`
-on the SD card is never written. Re-loading the cartridge from the SD card is
+cartridge's chip in this metaphor**, so a save a game writes survives a power
+cycle, and the `.crt` on the SD card is never written. A change is committed
+about a second after the last write, so a save needs that long before power is
+cut; a reset and the launcher commit it at once. (Up to v1.1.1 a save was lost
+if the machine was reset or switched off before the cartridge wrote to another
+4 KB sector.) Re-loading the cartridge from the SD card is
 how a save is thrown away.
 
 `Carts/<name>.sav` exists to carry a save somewhere else — to the desktop

@@ -35,14 +35,15 @@ beside this repository (`../AC6502-BIOS`).
 
 ```sh
 ./build.sh                 # both boards build
+test/machine/run.sh        # the machine booting its built-in BIOS, on a desktop
 test/cart/run.sh           # the cartridge mapper, on a desktop
 test/storage/run.sh        # the CompactFlash card, on a desktop
 ./embed-rom.sh --check     # the embedded BIOS is still the tag's
 ```
 
-[test/cart/README.md](../test/cart/README.md) and [test/storage/README.md](../test/storage/README.md) say what the
-two test suites check and why. Then try the firmware on a PicoCalc: the desktop tests cover only the mapper and the
-card.
+[test/machine/README.md](../test/machine/README.md), [test/cart/README.md](../test/cart/README.md) and
+[test/storage/README.md](../test/storage/README.md) say what the three test suites check and why. Then try the firmware
+on a PicoCalc: the desktop tests don't cover the screen, the keyboard, the sound, the flash or the SD card.
 
 ## Conventions
 

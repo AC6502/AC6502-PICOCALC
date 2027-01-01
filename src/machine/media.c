@@ -484,7 +484,7 @@ bool media_rom_override_stale(void) {
 
 // Scanned out of the image rather than carried as a #define beside it, which
 // would be one more thing to forget when the bytes are re-embedded. The BIOS
-// banner reads "-- 6502 BIOS v1.6 --"; this returns the "v1.6", or "" for an
+// banner reads "-- 6502 BIOS v1.9 --"; this returns the "v1.9", or "" for an
 // image that words it differently.
 const char *media_builtin_rom_version(void) {
     static const char needle[] = "BIOS v";
@@ -498,7 +498,7 @@ const char *media_builtin_rom_version(void) {
     for (uint32_t i = 0; i + needle_len <= MEDIA_ROM_SIZE; i++) {
         if (memcmp(&bios_rom[i], needle, needle_len) != 0) continue;
 
-        // From the 'v' of "v1.6" up to the first character that is not part of
+        // From the 'v' of "v1.9" up to the first character that is not part of
         // a version number.
         const uint8_t *from = &bios_rom[i + needle_len - 1];
         uint32_t room = MEDIA_ROM_SIZE - (i + needle_len - 1);

@@ -89,6 +89,7 @@ src/
   fatfs/          FatFs, for the SD card
   launcher/       The F1 launcher — file browser, slots, settings
   main.c          Boot, the Core 0 run loop, and the USB CDC console
+test/machine/     The whole machine booting its built-in BIOS, on a desktop
 test/cart/        The cartridge mapper's tests, on a desktop
 test/storage/     The CompactFlash card's tests, on a desktop
 build.sh          Configures and builds the .uf2 for one or both boards

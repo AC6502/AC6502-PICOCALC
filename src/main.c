@@ -54,6 +54,7 @@
 #include "machine/sound_synth.h"
 #include "machine/storage.h"
 #include "machine/media.h"
+#include "machine/cart.h"
 #include "machine/nvram.h"
 #include "machine/ram_bank.h"
 #include "machine/settings.h"
@@ -351,6 +352,8 @@ int main(void) {
         // so it is kept out here in the outer loop rather than done from the
         // card's store handler.
         nvram_task();
+        // And for a save a cartridge has written to its own flash.
+        cart_task();
         // Same idea for the firmware's own settings, which the launcher's
         // settings screen leaves dirty.
         settings_task();

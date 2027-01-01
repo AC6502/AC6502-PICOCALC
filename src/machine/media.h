@@ -142,7 +142,7 @@ const char *media_cart_name(void);
 // changes the chip it is standing in front of, which is when nobody was told.
 bool media_rom_override_stale(void);
 
-// The built-in BIOS's own version, read out of its banner: "v1.6", or "" if the
+// The built-in BIOS's own version, read out of its banner: "v1.9", or "" if the
 // image does not word it the way the AC6502 BIOS does. Shown wherever the ROM
 // in the socket is named, so which BIOS is actually running is answerable
 // without a serial terminal.
