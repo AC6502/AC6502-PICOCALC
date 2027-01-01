@@ -47,10 +47,9 @@ sure which board is in front of you, look at the drive that appears in step 2:
 ## The first time
 
 Press the PicoCalc's power button. You get the splash, the two-line menu, and
-then BASIC, exactly as on any other machine with BIOS 1.x — with one difference
-worth knowing about the first time: **it takes a while.** Where hardware is at
-the `OK` prompt in about five seconds, a Pico 1 takes something like thirty.
-It's emulating a whole computer on a microcontroller, and that is the price.
+then BASIC, exactly as on any other machine with BIOS 1.x, and in about the same
+time: a Pico 2 is at the `OK` prompt between six and seven seconds after it
+starts.
 
 The machine also looks after the SD card for you. On the first boot it makes
 the three folders it wants and the memory card image it works against:

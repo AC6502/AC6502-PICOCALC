@@ -92,7 +92,7 @@ void sound_write(uint16_t addr, uint8_t value) {
 }
 
 // Left in flash, unlike most of the cards' tick()s: the RP2040 has no SRAM to
-// spare for it, and it is called once in some tens of CPU cycles.
+// spare for it, and it is called once a frame and when the card is used.
 uint8_t sound_tick(uint32_t cycles) {
     // Advance voice 3's phase accumulator for the OSC3 readback above.
     uint16_t freq = (uint16_t) (((uint16_t) registers[SID_V3_FREQ_HI] << 8) | registers[SID_V3_FREQ_LO]);

@@ -81,11 +81,15 @@ static void random_program(void) {
             case 6: card = (uint16_t) (0x9000 + rnd(4)); break;                      // the 6551
             default: card = (uint16_t) (0x8000 + rnd(0x3FF)); break;                 // the RAM card
         }
-        switch (rnd(8)) {
+        switch (rnd(9)) {
             case 0: case 1: OP(0xA9); OP(rnd(3) ? rnd(256) : rnd(4)); OP(store[rnd(3)]); OP(card); OP(card >> 8); break;
             case 2: case 3: OP(load_[rnd(5)]); OP(card); OP(card >> 8); OP(0x9D); OP(0x00); OP(0x50); OP(0xE8); break;
             case 4: OP(rnd(2) ? 0xEE : 0xCE); OP(card); OP(card >> 8); break;      // two accesses in one
             case 5: OP(0xA2); OP(1 + rnd(200)); OP(0xCA); OP(0xD0); OP(0xFD); break; // wait
+            case 7: // the VDP's frame interrupt, on more often than off
+                if (rnd(6)) { OP(other[rnd(sizeof(other))]); break; }
+                OP(0xAD); OP(0x01); OP(0x9C);
+                OP(0xA9); OP(rnd(4) ? 0xE0 : 0xC0); OP(0x8D); OP(0x01); OP(0x9C); OP(0xA9); OP(0x81); OP(0x8D); OP(0x01); OP(0x9C); break;
             case 6: OP(0xA9); OP(0x80 | rnd(128)); OP(0x8D); OP(0x0E); OP(0x94); break; // allow the VIA's interrupts
             default: OP(other[rnd(sizeof(other))]); break;
         }

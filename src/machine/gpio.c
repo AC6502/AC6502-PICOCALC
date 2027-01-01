@@ -53,7 +53,7 @@ static bool kb_data_ready;
 static uint8_t joy1_buttons;
 static uint8_t joy2_buttons;
 
-// RAM-resident along with gpio_tick() below, which machine.c's sync_cards()
+// RAM-resident along with gpio_tick() below, which machine.c's catch_up()
 // calls throughout a run (see bus_read() there for the reasoning).
 static void __not_in_flash_func(update_irq)(void) {
     if (ifr & ier & 0x7F) {

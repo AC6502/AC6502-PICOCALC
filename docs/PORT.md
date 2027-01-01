@@ -310,14 +310,19 @@ Three things make that possible, and a change to the firmware should keep them:
 - **Nothing in the run loop waits for the keyboard.** Its controller needs 16 ms
   to answer and the bus to it is slow, about 21 ms for each read.
   `kbd_task()` starts each part of a read and comes back for it.
-- **The cards are caught up only when it can matter**: when a timer, a frame or
-  the serial port is due, and at each access to a card. To the 6502 that is the
+- **Each card is caught up only when it can matter**: when it has a timer, a
+  frame or a received byte due, and when the 6502 uses it. To the 6502 that is the
   same as running them on every cycle. `test/machine/lockstep.sh` checks that it
   is, against v1.2.0, which did.
 - **What runs all the time is in RAM.** The BIOS ROM and the 6502's instructions
   stay in flash, for which there is no room in RAM on either board.
 
+On a Pico 2 at 200 MHz, timed on a PicoCalc on 2027-01-01, the 6502 takes about
+30% of its processor core at BASIC's prompt. A loop that does nothing but read
+one card takes up to about 60%. A Pico 1 has more to do for each instruction; by
+count it has the time at 200 MHz, but this version hasn't been timed on one.
+
 Over USB, the firmware says at each power-on what clock it ran at on the way to
 BASIC, and how much of the processor's time that took.
 
-v1.2.0 and before had no fixed clock, and ran at under half the speed.
+v1.2.0 and before had no fixed clock, and ran at about 0.4 MHz on a Pico 2.

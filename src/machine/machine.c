@@ -87,42 +87,103 @@ static void load_cart_image(void) {
     cart_is_banked = cart_banked();
 }
 
-// The cards run behind the 6502 and are caught up only when it can matter: when
-// one has something to do, and around an access to one. Most cycles do neither,
-// and checking every card on every cycle was most of what the emulator did
-// (about 110 of its 150 instructions for each 6502 cycle, measured on
-// 2027-01-01). Nothing the 6502 can see is different for it: see
+// The cards run behind the 6502, each on its own, and one is caught up only when
+// it can matter: when it has something to do, and around an access to it. Most
+// cycles do neither, and checking every card on every cycle was most of what the
+// emulator did (about 110 of its 150 instructions for each 6502 cycle, measured
+// on 2027-01-01). Nothing the 6502 can see is different for it: see
 // test/machine/lockstep.sh.
-static uint32_t unsynced; // cycles the 6502 has run that the cards have not
-static uint32_t sync_due; // how many of those bring on the next event
+//
+// These three have an interrupt line or a time at which they next do something.
+// The other two are only ever asked: see catch_up_others().
+enum { CARD_SERIAL, CARD_GPIO, CARD_VIDEO, CARD_COUNT };
+#define NEVER 0x40000000u // as far off as a due time goes; the count of cycles wraps
 
-static void __not_in_flash_func(sync_cards)(void) {
-    uint32_t cycles = unsynced;
-    unsynced = 0;
+static uint32_t now;                  // cycles the 6502 has run, to the start of this instruction
+static uint32_t next_due;             // when a card next has to be looked at
+static uint32_t card_at[CARD_COUNT];  // how far each has been caught up
+static uint32_t card_due[CARD_COUNT]; // when each next does something of its own
+static uint32_t sound_at, rtc_at;
+static uint8_t card_touched;          // a bit for each used since it was last looked at
+static uint8_t card_irq;              // a bit for each pulling the interrupt line down
+static vrEmu6502Interrupt *irq_pin;
 
-    uint8_t serial_status = serial_tick(cycles);
-    uint8_t video_irq = video_tick(cycles);
-    uint8_t gpio_irq = gpio_tick(cycles);
-    sound_tick(cycles);    // no interrupt line; drives voice 3's OSC3 readback only
-    rtc_card_tick(cycles); // no interrupt line either (see rtc.h)
-    *vrEmu6502Int(cpu) = ((serial_status & 0x80) || video_irq || (gpio_irq & 0x80)) ? IntRequested : IntCleared;
+static void __not_in_flash_func(catch_up)(int card) {
+    uint32_t cycles = now - card_at[card];
+    uint32_t due;
+    uint8_t irq;
+    card_at[card] = now;
 
-    // The serial card's is never more than 64 cycles off, which is often enough
-    // for the clock card too.
-    sync_due = serial_next_event();
-    uint32_t video_due = video_next_event();
-    if (video_due < sync_due) sync_due = video_due;
-    uint32_t gpio_due = gpio_next_event();
-    if (gpio_due < sync_due) sync_due = gpio_due;
+    if (card == CARD_GPIO) {
+        irq = gpio_tick(cycles);
+        due = gpio_next_event();
+    } else if (card == CARD_SERIAL) {
+        irq = serial_tick(cycles);
+        due = serial_next_event();
+    } else {
+        irq = video_tick(cycles);
+        due = video_next_event();
+    }
+
+    card_due[card] = now + (due < NEVER ? due : NEVER);
+    if (irq & 0x80) card_irq |= (uint8_t) (1 << card);
+    else card_irq &= (uint8_t) ~(1 << card);
 }
 
-// Before the 6502 reaches a card: bring the cards up to the instruction doing
-// it, so a timer or a counter reads what it should, and have them looked at
-// again straight after, since the access may have changed the interrupt line or
-// started a timer.
-static inline void card_access(void) {
-    if (unsynced) sync_cards();
-    sync_due = 0;
+// The sound card's clocked part is voice 3's readback and the clock card's is a
+// look at the Pico's own clock, neither with an interrupt line (see rtc.h), so
+// they matter only when they are read. Once a frame besides, for an alarm and
+// so that no count grows without limit.
+static void catch_up_others(void) {
+    sound_tick(now - sound_at);
+    sound_at = now;
+    rtc_card_tick(now - rtc_at);
+    rtc_at = now;
+}
+
+// Between instructions, once next_due has come.
+static void __not_in_flash_func(service_cards)(void) {
+    uint32_t touched = card_touched;
+    uint32_t nearest = NEVER;
+    card_touched = 0;
+
+    for (int card = 0; card < CARD_COUNT; card++) {
+        bool due = (int32_t) (now - card_due[card]) >= 0;
+        if (due && card == CARD_VIDEO) catch_up_others();
+        if (due || (touched >> card & 1)) catch_up(card);
+        uint32_t left = card_due[card] - now;
+        if (left < nearest) nearest = left;
+    }
+
+    next_due = now + nearest;
+    *irq_pin = card_irq ? IntRequested : IntCleared;
+}
+
+// The 6502 is using a card, which may change its interrupt line or start a
+// timer: have it looked at again at the end of the instruction.
+static inline void card_used(int card) {
+    card_touched |= (uint8_t) (1 << card);
+    next_due = now;
+}
+
+// Before the 6502 reaches a card: bring what it can see there up to the
+// instruction doing it, so a timer or a counter reads what it should. The video
+// card has nothing that moves between its frames, and of its registers only the
+// status, read at the odd address, has a say in the interrupt line.
+static void __not_in_flash_func(before_access)(uint8_t slot) {
+    if (slot == 5 || slot == 4) {
+        int card = slot == 5 ? CARD_GPIO : CARD_SERIAL;
+        if (now != card_at[card]) catch_up(card);
+        card_used(card);
+    } else if (slot != 7) {
+        catch_up_others();
+    }
+}
+
+static void reset_cards(void) {
+    for (int card = 0; card < CARD_COUNT; card++) card_at[card] = card_due[card] = now;
+    sound_at = rtc_at = next_due = now;
+    card_irq = 0;
 }
 
 // RAM-resident (performance pass, 2026-08-06): every one of BASIC's own
@@ -142,7 +203,7 @@ static uint8_t __not_in_flash_func(bus_read)(uint16_t addr, bool isDbg) {
         uint16_t offset = addr - IO_START;
         uint8_t slot = offset >> 10;
         uint16_t slot_addr = offset & 0x3FF;
-        if (slot >= 4 || slot == 2) card_access(); // not RAM or storage, which run on no clock
+        if (slot >= 4 || slot == 2) before_access(slot); // not RAM or storage, which run on no clock
         switch (slot) {
             case 0: return ram_bank_read(RAM_BANK_LOW, slot_addr); // IO 1: RAM bank low
             case 1: return ram_bank_read(RAM_BANK_HIGH, slot_addr); // IO 2: RAM bank high
@@ -151,7 +212,9 @@ static uint8_t __not_in_flash_func(bus_read)(uint16_t addr, bool isDbg) {
             case 4: return serial_read(slot_addr); // IO 5: Serial (6551 ACIA)
             case 5: return gpio_read(slot_addr); // IO 6: GPIO/VIA (keyboard)
             case 6: return sound_read(slot_addr); // IO 7: Sound (SID)
-            case 7: return video_read(slot_addr); // IO 8: Video (TMS9918)
+            case 7: // IO 8: Video (TMS9918)
+                if (slot_addr & 1) card_used(CARD_VIDEO);
+                return video_read(slot_addr);
             default: return 0x00; // slot not present -> open bus
         }
     }
@@ -178,7 +241,7 @@ static void __not_in_flash_func(bus_write)(uint16_t addr, uint8_t val) {
         uint16_t offset = addr - IO_START;
         uint8_t slot = offset >> 10;
         uint16_t slot_addr = offset & 0x3FF;
-        if (slot >= 4 || slot == 2) card_access(); // not RAM or storage, which run on no clock
+        if (slot >= 4 || slot == 2) before_access(slot); // not RAM or storage, which run on no clock
         switch (slot) {
             case 0: ram_bank_write(RAM_BANK_LOW, slot_addr, val); break; // IO 1: RAM bank low
             case 1: ram_bank_write(RAM_BANK_HIGH, slot_addr, val); break; // IO 2: RAM bank high
@@ -229,6 +292,7 @@ void machine_init(void) {
               (unsigned) vrEmu6502Size(), (unsigned) sizeof(cpu_storage));
     }
     cpu = vrEmu6502NewInPlace(cpu_storage, CPU_W65C02, bus_read, bus_write);
+    irq_pin = vrEmu6502Int(cpu);
 }
 
 void machine_reset(bool cold_start) {
@@ -257,7 +321,7 @@ void machine_reset(bool cold_start) {
     }
 
     vrEmu6502Reset(cpu);
-    unsynced = 0;
+    reset_cards();
 }
 
 uint8_t machine_peek(uint16_t addr) {
@@ -298,22 +362,22 @@ bool machine_set_program_end(uint16_t length) {
 }
 
 uint32_t __not_in_flash_func(machine_run)(uint32_t cycles) {
-    uint32_t ran = 0;
+    const uint32_t start = now;
 
-    // Between runs a key may have been pressed or the machine reset, so the
-    // cards are looked at after the first instruction.
-    sync_due = 0;
+    // A key may have been pressed since the last run: the 6502 can see it after
+    // its next instruction.
+    card_used(CARD_GPIO);
 
-    while (ran < cycles) {
+    while (now - start < cycles) {
         // A whole instruction at a time. The core does all of an instruction's
         // work in its first cycle and only looks at the interrupt line between
         // instructions, so nothing is lost by it.
-        uint32_t n = vrEmu6502InstCycle(cpu);
-        ran += n;
-        unsynced += n;
-        if (unsynced >= sync_due) sync_cards();
+        now += vrEmu6502InstCycle(cpu);
+        if ((int32_t) (now - next_due) >= 0) service_cards();
     }
 
-    if (unsynced) sync_cards();
-    return ran;
+    // Up to here, so that a key pressed before the next run is not taken for one
+    // that was down already.
+    if (now != card_at[CARD_GPIO]) catch_up(CARD_GPIO);
+    return now - start;
 }

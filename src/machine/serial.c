@@ -153,10 +153,8 @@ static inline bool receiver_enabled(void) {
 }
 
 // Pushes each queued byte into the UART's own FIFO as it makes room, which
-// is what paces the line. RAM-resident along with serial_tick() below, which
-// machine.c's sync_cards() calls throughout a run (see bus_read() there for the
-// reasoning).
-static void __not_in_flash_func(drain_tx_queue)(void) {
+// is what paces the line.
+static void drain_tx_queue(void) {
     while (tx_head != tx_tail && uart_is_writable(SERIAL_UART)) {
         uart_get_hw(SERIAL_UART)->dr = tx_queue[tx_tail];
         tx_tail = queue_next(tx_tail);
@@ -280,7 +278,7 @@ void serial_write(uint16_t addr, uint8_t value) {
     }
 }
 
-static void __not_in_flash_func(transmit_waiting)(void) {
+static void transmit_waiting(void) {
     drain_tx_queue();
 
     // The waiting byte goes out once the transmitter is on and the queue has
@@ -304,7 +302,7 @@ static void __not_in_flash_func(transmit_waiting)(void) {
     }
 }
 
-uint8_t __not_in_flash_func(serial_tick)(uint32_t cycles) {
+uint8_t serial_tick(uint32_t cycles) {
     // Rate-limit RX polling so a byte-at-a-time USB CDC read isn't attempted
     // every few CPU cycles (see AC6502-DEV SerialCard::tick).
     //
@@ -377,6 +375,6 @@ uint8_t __not_in_flash_func(serial_tick)(uint32_t cycles) {
     return (cmd & SC_CMD_DTR) ? status : (uint8_t) (status & ~SC_STATUS_IRQ);
 }
 
-uint32_t __not_in_flash_func(serial_next_event)(void) {
+uint32_t serial_next_event(void) {
     return SERIAL_RX_POLL_CYCLES - rx_poll_counter;
 }

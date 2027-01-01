@@ -102,7 +102,7 @@ void video_write(uint16_t slot_addr, uint8_t value) {
     }
 }
 
-// RAM-resident along with video_tick() below, which machine.c's sync_cards()
+// RAM-resident along with video_tick() below, which machine.c's catch_up()
 // calls throughout a run (see bus_read() there for the reasoning).
 static void __not_in_flash_func(video_snapshot)(void) {
     memcpy(shared_vram, vram, sizeof(shared_vram));
